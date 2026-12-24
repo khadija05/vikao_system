@@ -31,17 +31,18 @@ button{width:100%;padding:15px;margin:6px 0;border:0;border-radius:15px;backgrou
 let user=JSON.parse(localStorage.getItem('user')||'null'),data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing';
 const $=id=>document.getElementById(id);
 async function api(url,method='GET',body){try{let r=await fetch('https://vikao-system-1.onrender.com/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},body:body?JSON.stringify(body):null});return await r.json()}catch(e){return{error:'Backend haijibu, subiri dakika 1 ujaribu tena'}}}
-function landing(){$('nav').innerHTML='';$('root').innerHTML=`
+function goRegister(){auth='register';landing();setTimeout(()=>{let f=$('familyName');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}},100)}
+function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTML=`
 <div class="hero"><div class="logo">🏠</div><h1>Vikao vya Familia</h1>
 <p>Simamia vikao, michango, madeni na ujumbe wa familia yako sehemu moja, kwa urahisi kabisa.</p>
 <button class="white" onclick="auth='login';landing()">🔐 Ingia</button>
-<button class="green" onclick="auth='register';landing()">✨ Sajili Familia - Siku 14 Bure</button></div>
+<button class="green" onclick="goRegister()">✨ Sajili Familia - Siku 14 Bure</button></div>
 <div class="wrap">
 ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
 <button onclick="login()">Ingia Sasa</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
-<p style="text-align:center">Huna akaunti? <a href="#" onclick="auth='register';landing();return false">Sajili familia</a></p></div>`:''}
+<p style="text-align:center">Huna akaunti? <a href="#" onclick="goRegister();return false">Sajili familia</a></p></div>`:''}
 ${auth=='register'?`<div class="card"><h2>✨ Sajili Familia Yako</h2>
 <input id="familyName" placeholder="Jina la familia"><input id="name" placeholder="Jina lako">
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
@@ -56,16 +57,16 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Familia Yako</h2>
 </div></div>
 <div class="card"><h2 style="text-align:center">📦 Package Zetu</h2><div class="features">
 <div class="feature"><span>🌱</span><b>Familia Ndogo</b><p>Wanachama 1 - 10</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
-<p>✅ Vikao<br>✅ Michango<br>✅ Ujumbe</p><button onclick="auth='register';landing()">Chagua Hii</button></div>
+<p>✅ Vikao<br>✅ Michango<br>✅ Ujumbe</p><button onclick="goRegister()">Chagua Hii</button></div>
 <div class="feature" style="background:#dcfce7;border:3px solid #16a34a"><span>⭐</span><b>Familia ya Kati</b><p>Wanachama 11 - 30</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
-<p>✅ Vikao<br>✅ Michango na Madeni<br>✅ WhatsApp kwa Wanachama</p><button class="green" onclick="auth='register';landing()">Chagua Hii</button></div>
+<p>✅ Vikao<br>✅ Michango na Madeni<br>✅ WhatsApp kwa Wanachama</p><button class="green" onclick="goRegister()">Chagua Hii</button></div>
 <div class="feature"><span>👑</span><b>Familia Kubwa</b><p>Wanachama 31 na zaidi</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
-<p>✅ Huduma Zote<br>✅ Wanachama Wengi<br>✅ Ripoti za Michango</p><button onclick="auth='register';landing()">Chagua Hii</button></div>
+<p>✅ Huduma Zote<br>✅ Wanachama Wengi<br>✅ Ripoti za Michango</p><button onclick="goRegister()">Chagua Hii</button></div>
 <div class="feature" style="background:#fff7ed"><span>🎁</span><b>Jaribio Bure</b><p>Kwa familia mpya</p><h3>BURE</h3><p>Siku 14 za kwanza</p>
-<p>✅ Huduma Zote<br>✅ Hakuna Malipo<br>✅ Anza Mara Moja</p><button onclick="auth='register';landing()">Anza Bure</button></div>
+<p>✅ Huduma Zote<br>✅ Hakuna Malipo<br>✅ Anza Mara Moja</p><button onclick="goRegister()">Anza Bure</button></div>
 </div></div>
 <div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Siku 14 za kwanza ni <b>BURE</b></p>
-<button onclick="auth='register';landing()">Anza Sasa Bure</button></div>
+<button onclick="goRegister()">Anza Sasa Bure</button></div>
 </div>`}
 async function register(){let r=await api('/register-family','POST',{familyName:$('familyName').value,name:$('name').value,phone:$('phone').value,password:$('password').value});
 if(r.error)return alert(r.error);alert('Umesajiliwa vizuri');user=r;localStorage.setItem('user',JSON.stringify(r));load()}
@@ -77,7 +78,7 @@ function nav(){let n=[['home','🏠','Nyumbani'],['meetings','📅','Vikao'],['m
 $('nav').innerHTML=n.map(x=>`<button class="${page==x[0]?'active':''}" onclick="page='${x[0]}';show()"><span>${x[1]}</span>${x[2]}</button>`).join('')}
 function mName(id){let m=data.members.find(x=>x.id==id);return m?m.name:id}
 function boss(){return user.member.role=='CHAIRMAN'||user.member.role=='TREASURER'}
-function show(){nav();let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0),paid=data.contributions.reduce((s,c)=>s+c.paid,0);
+function show(){window.scrollTo(0,0);nav();let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0),paid=data.contributions.reduce((s,c)=>s+c.paid,0);
 let myDebt=data.contributions.filter(c=>c.memberId==user.member.id).reduce((s,c)=>s+c.amount-c.paid,0);
 let top=`<div class="hero" style="padding:30px 20px 60px;text-align:left"><h1 style="font-size:29px">${user.family.name}</h1>
 <p>Karibu ${user.member.name} - Imelipwa mpaka ${user.family.paidUntil}</p></div>
