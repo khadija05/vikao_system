@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vikao vya Familia</title><style>
+body{font-family:Arial;background:linear-gradient(135deg,#0f766e,#14532d);margin:0;padding:12px}
+.card{max-width:820px;margin:auto;background:#fff;padding:20px;border-radius:22px}
+input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd;border-radius:13px;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:13px;background:#0f766e;color:#fff;font-weight:bold;font-size:16px}
+.green{background:#16a34a}.red{background:#dc2626}.item{background:#f1f5f9;padding:13px;margin:7px 0;border-radius:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{background:#ecfdf5;padding:13px;border-radius:15px;text-align:center}
+.stat b{display:block;font-size:18px}.debt{color:#dc2626;font-weight:bold}
+</style></head><body><div class="card" id="app"></div><script>
+let user=JSON.parse(localStorage.getItem('user')||'null'),data={members:[],meetings:[],contributions:[],messages:[]};
+const $=id=>document.getElementById(id);
+async function api(url,method='GET',body){let r=await fetch('/api'+url,{method,
+headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},
+body:body?JSON.stringify(body):null});return r.json()}
+function showLogin(){$('app').innerHTML=`<h1 style="text-align:center">Vikao vya Familia</h1>
+<p style="text-align:center">Michango, vikao na madeni sehemu moja</p>
+<input id="familyName" placeholder="Jina la familia (kama unasajili)">
+<input id="name" placeholder="Jina lako (kama unasajili)">
+<input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
+<button onclick="login()">Ingia</button>
+<button class="green" onclick="register()">Sajili Familia - Siku 14 Bure</button>`}
+async function register(){let r=await api('/register-family','POST',{familyName:$('familyName').value,
+name:$('name').value,phone:$('phone').value,password:$('password').value});
+if(r.error)return alert(r.error);user=r;localStorage.setItem('user',JSON.stringify(r));load()}
+async function login(){let r=await api('/login','POST',{phone:$('phone').value,password:$('password').value});
+if(r.locked)return $('app').innerHTML='<h1>Mfumo Umefungwa</h1><p>'+r.message+'</p>';
+if(r.error)return alert(r.error);user=r;localStorage.setItem('user',JSON.stringify(r));load()}
+async function load(){data=await api('/my-data');
+if(data.error){alert(data.error);localStorage.clear();return showLogin()}show()}
+function mName(id){let m=data.members.find(x=>x.id==id);return m?m.name:id}
+function show(){let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0);
+let myDebt=data.contributions.filter(c=>c.memberId==user.member.id).reduce((s,c)=>s+c.amount-c.paid,0);
+let boss=user.member.role=='CHAIRMAN'||user.member.role=='TREASURER';
+$('app').innerHTML=`<h1>${user.family.name}</h1><p>Karibu ${user.member.name} - Imelipwa mpaka <b>${user.family.paidUntil}</b></p>
+<div class="grid"><div class="stat">Wanachama<b>${data.members.length}</b></div>
+<div class="stat">Bei/Mwezi<b>Tsh ${(data.members.length*1000).toLocaleString()}</b></div>
+<div class="stat">Deni Lako<b class="debt">Tsh ${myDebt.toLocaleString()}</b></div></div>
+<h2>Ujumbe Muhimu</h2>${data.messages.map(m=>`<div class="item">${m.text}</div>`).join('')||'Hakuna ujumbe'}
+<h2>Vikao</h2>${data.meetings.map(m=>`<div class="item"><b>${m.title}</b><br>${m.date} - ${m.place}<br>${m.minutes||''}</div>`).join('')||'Hakuna kikao'}
+<h2>Michango</h2><p>Deni lote: <b class="debt">Tsh ${debt.toLocaleString()}</b></p>
+${data.contributions.map(c=>`<div class="item"><b>${mName(c.memberId)}</b> ${c.month}<br>Amelipa ${c.paid}/${c.amount} Deni <span class="debt">${c.amount-c.paid}</span></div>`).join('')}
+<h2>Wanachama</h2>${data.members.map(m=>`<div class="item"><b>${m.name}</b> (${m.role})<br>
+<a href="https://wa.me/${m.phone}?text=Habari%20kumbuka%20kikao%20na%20mchango">Mtumie WhatsApp</a></div>`).join('')}
+${boss?`<h2>Ongeza Mwanachama</h2><input id="mn" placeholder="Jina lake">
+<input id="mp" placeholder="Simu mfano 255712345678"><input id="mpw" placeholder="Password yake">
+<button onclick="addMember()">Ongeza Mwanachama</button>
+<h2>Ongeza Kikao</h2><input id="mt" placeholder="Kichwa"><input id="md" type="date">
+<input id="mpl" placeholder="Mahali"><input id="mm" placeholder="Maelezo">
+<button onclick="addMeeting()">Ongeza Kikao</button>
+<h2>Andika Mchango</h2><select id="cm">${data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select>
+<input id="cmo" placeholder="Mwezi mfano Januari 2026"><input id="ca" type="number" placeholder="Anatakiwa kulipa">
+<input id="cp" type="number" placeholder="Amelipa"><button onclick="addContrib()">Hifadhi Mchango</button>`:''}
+<button class="red" onclick="localStorage.clear();location.reload()">Toka</button>`}
+async function addMember(){let r=await api('/members','POST',{name:$('mn').value,phone:$('mp').value,password:$('mpw').value});
+if(r.error)return alert(r.error);alert('Ameongezwa');load()}
+async function addMeeting(){let r=await api('/meetings','POST',{title:$('mt').value,date:$('md').value,place:$('mpl').value,minutes:$('mm').value});
+if(r.error)return alert(r.error);alert('Kikao kimeongezwa');load()}
+async function addContrib(){let r=await api('/contributions','POST',{memberId:+$('cm').value,month:$('cmo').value,amount:+$('ca').value,paid:+$('cp').value});
+if(r.error)return alert(r.error);alert('Mchango umehifadhiwa');load()}
+user?load():showLogin();
+</script></body></html>
