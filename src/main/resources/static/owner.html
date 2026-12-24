@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner Dashboard</title><style>
+body{font-family:Arial;background:#111827;margin:0;padding:12px}
+.card{max-width:860px;margin:auto;background:#fff;padding:20px;border-radius:22px}
+input{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd;border-radius:13px;box-sizing:border-box;font-size:16px}
+button{padding:12px;margin:4px 2px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:bold}
+.orange{background:#ea580c}.red{background:#dc2626}.full{width:100%}
+.item{background:#f1f5f9;padding:14px;margin:8px 0;border-radius:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#ecfdf5;padding:14px;border-radius:15px;text-align:center}
+.stat b{display:block;font-size:20px}.locked{color:#dc2626;font-weight:bold}.active{color:#16a34a;font-weight:bold}
+</style></head><body><div class="card"><h1>Owner Dashboard</h1>
+<input id="key" type="password" placeholder="Weka OWNER_KEY yako">
+<button class="full" onclick="load()">Ingia</button><div id="app"></div></div><script>
+const $=id=>document.getElementById(id);
+async function api(url,method='GET'){let r=await fetch('/api'+url,{method,headers:{'X-Owner-Key':$('key').value}});return r.json()}
+async function load(){let d=await api('/owner/dashboard');if(d.error)return alert(d.error);
+$('app').innerHTML=`<div class="grid">
+<div class="stat">Familia Zote<b>${d.totalFamilies}</b></div>
+<div class="stat">Zinazofanya Kazi<b>${d.activeFamilies}</b></div>
+<div class="stat">Wanachama Wote<b>${d.totalMembers}</b></div>
+<div class="stat">Unatarajia / Mwezi<b>Tsh ${d.expectedPerMonth.toLocaleString()}</b></div>
+<div class="stat">Umeingiza Jumla<b>Tsh ${d.totalRevenue.toLocaleString()}</b></div></div>
+<h2>Familia</h2>${d.families.map(f=>`<div class="item"><b>${f.id}. ${f.name}</b><br>
+Wanachama: ${f.members} - Anakupa: <b>Tsh ${f.pricePerMonth.toLocaleString()}/mwezi</b><br>
+Imelipwa mpaka: ${f.paidUntil}<br>
+Hali: <span class="${f.active?'active':'locked'}">${f.suspended?'IMESIMAMISHWA':f.active?'INAFANYA KAZI':'IMEFUNGWA'}</span><br>
+<button onclick="pay(${f.id},'${f.name}',${f.pricePerMonth})">Wamelipa - Ongeza Mwezi</button>
+<button class="orange" onclick="suspend(${f.id})">${f.suspended?'Fungua':'Simamisha'}</button>
+<button class="red" onclick="del(${f.id},'${f.name}')">Futa</button></div>`).join('')}
+<h2>Historia ya Malipo</h2>${d.payments.map(p=>`<div class="item">${p.date} - <b>${p.familyName}</b><br>
+Wanachama ${p.members} - Tsh ${p.amount.toLocaleString()}</div>`).join('')||'Hakuna malipo bado'}`}
+async function pay(id,name,amount){if(!confirm(name+' wamekulipa Tsh '+amount+' kweli?'))return;
+let r=await api('/owner/family/'+id+'/pay','POST');if(r.error)return alert(r.error);
+alert('Imeongezwa mpaka '+r.paidUntil);load()}
+async function suspend(id){let r=await api('/owner/family/'+id+'/suspend','POST');
+if(r.error)return alert(r.error);load()}
+async function del(id,name){if(!confirm('Una uhakika unataka kufuta '+name+'?'))return;
+let r=await api('/owner/family/'+id,'DELETE');if(r.error)return alert(r.error);load()}
+</script></body></html>
