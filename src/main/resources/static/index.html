@@ -30,7 +30,7 @@ button{width:100%;padding:15px;margin:6px 0;border:0;border-radius:15px;backgrou
 <script>
 let user=JSON.parse(localStorage.getItem('user')||'null'),data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing';
 const $=id=>document.getElementById(id);
-async function api(url,method='GET',body){let r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},body:body?JSON.stringify(body):null});return r.json()}
+async function api(url,method='GET',body){try{let r=await fetch('https://vikao-system.onrender.com/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},body:body?JSON.stringify(body):null});return await r.json()}catch(e){return{error:'Backend haijibu, subiri dakika 1 ujaribu tena'}}}
 function landing(){$('nav').innerHTML='';$('root').innerHTML=`
 <div class="hero"><div class="logo">🏠</div><h1>Vikao vya Familia</h1>
 <p>Simamia vikao, michango, madeni na ujumbe wa familia yako sehemu moja, kwa urahisi kabisa.</p>
