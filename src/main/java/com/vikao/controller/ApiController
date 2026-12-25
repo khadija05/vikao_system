@@ -29,7 +29,9 @@ void owner(String k){if(!ownerKey.equals(k))throw new RuntimeException("Owner ke
 @PostMapping("/register-family") public Object register(@RequestBody Map<String,String> b){
 if(b.get("password")==null||b.get("password").length()<4)return Map.of("error","Password iwe 4 au zaidi");
 if(members.findByPhone(b.get("phone"))!=null)return Map.of("error","Namba imeshasajiliwa");
-Family fam=new Family();fam.name=b.get("familyName");families.save(fam);
+Family fam=new Family();fam.name=b.get("familyName");
+fam.type=b.get("type");fam.people=Integer.parseInt(b.getOrDefault("people","1"));
+families.save(fam);
 Member m=new Member();m.name=b.get("name");m.phone=b.get("phone");
 m.password=encoder.encode(b.get("password"));m.role="CHAIRMAN";m.familyId=fam.id;members.save(m);
 String t=token(m);m.password=null;return Map.of("family",fam,"member",m,"token",t);}
@@ -62,18 +64,19 @@ messages.save(x);return c;}
 @GetMapping("/owner/dashboard") public Object dashboard(@RequestHeader("X-Owner-Key") String k){
 owner(k);List<Map<String,Object>> list=new ArrayList<>();long totalMembers=0,monthly=0,active=0;
 for(Family f:families.findAll()){long count=members.countByFamilyId(f.id);
-totalMembers+=count;monthly+=count*1000;if(f.isActive())active++;
+totalMembers+=count;monthly+=f.people*1000L;if(f.isActive())active++;
 Map<String,Object> x=new HashMap<>();x.put("id",f.id);x.put("name",f.name);
+x.put("type",f.type);x.put("people",f.people);x.put("totalPerMonth",f.people*1000);
 x.put("paidUntil",f.paidUntil);x.put("suspended",f.suspended);x.put("active",f.isActive());
-x.put("members",count);x.put("pricePerMonth",count*1000);list.add(x);}
+x.put("members",count);x.put("pricePerMonth",f.people*1000);list.add(x);}
 long revenue=payments.findAll().stream().mapToLong(p->p.amount).sum();
 return Map.of("families",list,"totalFamilies",list.size(),"activeFamilies",active,
 "totalMembers",totalMembers,"expectedPerMonth",monthly,"totalRevenue",revenue,
 "payments",payments.findAllByOrderByIdDesc());}
 @PostMapping("/owner/family/{id}/pay") public Object pay(@RequestHeader("X-Owner-Key") String k,@PathVariable Long id){
-owner(k);Family f=families.findById(id).orElseThrow();long count=members.countByFamilyId(id);
+owner(k);Family f=families.findById(id).orElseThrow();
 f.paidUntil=(f.isActive()?f.paidUntil:LocalDate.now()).plusMonths(1);f.suspended=false;families.save(f);
-Payment p=new Payment();p.familyId=f.id;p.familyName=f.name;p.members=(int)count;p.amount=(int)(count*1000);
+Payment p=new Payment();p.familyId=f.id;p.familyName=f.name;p.members=f.people;p.amount=f.people*1000;
 payments.save(p);return f;}
 @PostMapping("/owner/family/{id}/suspend") public Object suspend(@RequestHeader("X-Owner-Key") String k,@PathVariable Long id){
 owner(k);Family f=families.findById(id).orElseThrow();f.suspended=!f.suspended;return families.save(f);}
