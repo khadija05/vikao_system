@@ -39,7 +39,8 @@ function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTM
 <div class="hero"><div class="logo">🏠</div><h1>Vikao vya Familia</h1>
 <p>Simamia vikao, michango, madeni na ujumbe wa familia yako sehemu moja, kwa urahisi kabisa.</p>
 <button class="white" onclick="auth='login';landing()">🔐 Ingia</button>
-<button class="green" onclick="goRegister()">✨ Sajili Kikao - Siku 14 Bure</button></div>
+<button class="green" onclick="goRegister()">✨ Sajili Kikao - Siku 14 Bure</button>
+<button class="ghost" onclick="location.href='/owner.html'">👑 Owner Login</button></div>
 <div class="wrap">
 ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
@@ -110,7 +111,9 @@ ${boss()?`<h3>Ongeza Kikao</h3><input id="mt" placeholder="Kichwa"><input id="md
 if(page=='money')$('root').innerHTML=top+`<h3>💰 Michango</h3><div class="grid">
 <div class="stat">Yamekusanywa<b>${paid.toLocaleString()}</b></div><div class="stat">Deni Lote<b class="debt">${debt.toLocaleString()}</b></div>
 <div class="stat">Michango<b>${data.contributions.length}</b></div></div>
-${data.contributions.map(c=>`<div class="item"><b>${mName(c.memberId)}</b> - ${c.month}<br>Amelipa ${c.paid.toLocaleString()} / ${c.amount.toLocaleString()}<br>Deni <b class="debt">${(c.amount-c.paid).toLocaleString()}</b></div>`).join('')||'Hakuna mchango'}
+${data.contributions.map(c=>`<div class="item"><b>${mName(c.memberId)}</b> - ${c.month}<br>Amelipa ${c.paid.toLocaleString()} / ${c.amount.toLocaleString()}<br>Deni <b class="debt">${(c.amount-c.paid).toLocaleString()}</b>
+${boss()?`<button onclick="editContrib(${c.id},'${c.month}',${c.amount},${c.paid})">✏️ Edit</button>
+<button class="red" onclick="delContrib(${c.id})">🗑 Delete</button>`:''}</div>`).join('')||'Hakuna mchango'}
 ${boss()?`<h3>Andika Mchango</h3><select id="cm">${data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select>
 <input id="cmo" placeholder="Mwezi mfano Januari 2026"><input id="ca" type="number" placeholder="Anatakiwa kulipa">
 <input id="cp" type="number" placeholder="Amelipa"><button onclick="addContrib()">Hifadhi Mchango</button>`:''}`+end;
@@ -124,5 +127,15 @@ ${data.messages.map(m=>`<div class="item">💬 ${m.text}</div>`).join('')||'Haku
 async function addMember(){let r=await api('/members','POST',{name:$('mn').value,phone:$('mp').value,password:$('mpw').value});if(r.error)return alert(r.error);alert('Ameongezwa');load()}
 async function addMeeting(){let r=await api('/meetings','POST',{title:$('mt').value,date:$('md').value,place:$('mpl').value,minutes:$('mm').value});if(r.error)return alert(r.error);alert('Kikao kimeongezwa');load()}
 async function addContrib(){let r=await api('/contributions','POST',{memberId:+$('cm').value,month:$('cmo').value,amount:+$('ca').value,paid:+$('cp').value});if(r.error)return alert(r.error);alert('Mchango umehifadhiwa');load()}
+async function editContrib(id,month,amount,paid){
+let m=prompt('Mwezi',month);if(m==null)return;
+let a=prompt('Anatakiwa kulipa',amount);if(a==null)return;
+let p=prompt('Amelipa',paid);if(p==null)return;
+let r=await api('/contributions/'+id,'PUT',{month:m,amount:+a,paid:+p});
+if(r.error)return alert(r.error);alert('Mchango umerekebishwa');load()}
+async function delContrib(id){
+if(!confirm('Una uhakika kufuta mchango huu?'))return;
+let r=await api('/contributions/'+id,'DELETE');
+if(r.error)return alert(r.error);alert('Mchango umefutwa');load()}
 user?load():landing();
 </script></body></html>
