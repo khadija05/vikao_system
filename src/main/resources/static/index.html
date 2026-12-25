@@ -13,6 +13,8 @@ button{width:100%;padding:15px;margin:6px 0;border:0;border-radius:15px;backgrou
 .feature span{font-size:34px;display:block}
 .price{text-align:center;background:linear-gradient(135deg,#fff7ed,#ffedd5);padding:20px;border-radius:20px}
 .price b{font-size:30px;color:#ea580c}
+.total{text-align:center;background:#dcfce7;padding:16px;border-radius:16px;margin:8px 0;font-size:17px}
+.total b{display:block;font-size:28px;color:#166534}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
 .stat{background:linear-gradient(135deg,#ecfdf5,#dcfce7);padding:15px 6px;border-radius:18px;text-align:center;font-size:13px}
 .stat b{display:block;font-size:19px;margin-top:5px}.debt{color:#dc2626}
@@ -32,19 +34,26 @@ let user=JSON.parse(localStorage.getItem('user')||'null'),data={members:[],meeti
 const $=id=>document.getElementById(id);
 async function api(url,method='GET',body){try{let r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},body:body?JSON.stringify(body):null});return await r.json()}catch(e){return{error:'Backend haijibu, subiri dakika 1 ujaribu tena'}}}
 function goRegister(){auth='register';landing();setTimeout(()=>{let f=$('familyName');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}},100)}
+function calc(){let n=+$('people').value||0;$('total').innerHTML='Watu '+n+' × Tsh 1,000<b>Tsh '+(n*1000).toLocaleString()+' / mwezi</b>Siku 14 za kwanza BURE'}
 function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTML=`
 <div class="hero"><div class="logo">🏠</div><h1>Vikao vya Familia</h1>
 <p>Simamia vikao, michango, madeni na ujumbe wa familia yako sehemu moja, kwa urahisi kabisa.</p>
 <button class="white" onclick="auth='login';landing()">🔐 Ingia</button>
-<button class="green" onclick="goRegister()">✨ Sajili Familia - Siku 14 Bure</button></div>
+<button class="green" onclick="goRegister()">✨ Sajili Kikao - Siku 14 Bure</button></div>
 <div class="wrap">
 ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
 <button onclick="login()">Ingia Sasa</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
-<p style="text-align:center">Huna akaunti? <a href="#" onclick="goRegister();return false">Sajili familia</a></p></div>`:''}
-${auth=='register'?`<div class="card"><h2>✨ Sajili Familia Yako</h2>
-<input id="familyName" placeholder="Jina la familia"><input id="name" placeholder="Jina lako">
+<p style="text-align:center">Huna akaunti? <a href="#" onclick="goRegister();return false">Sajili kikao</a></p></div>`:''}
+${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
+<input id="familyName" placeholder="Jina la kikao / familia">
+<select id="type"><option value="">-- Chagua Aina ya Kikao --</option>
+<option>Familia</option><option>Ukoo</option><option>Marafiki</option>
+<option>Kazini</option><option>Dini</option><option>Shule</option><option>Nyingine</option></select>
+<input id="people" type="number" min="1" placeholder="Idadi ya watu wenu" oninput="calc()">
+<div class="total" id="total">Weka idadi ya watu<b>Tsh 0 / mwezi</b>Siku 14 za kwanza BURE</div>
+<input id="name" placeholder="Jina lako">
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
 <button class="green" onclick="register()">Sajili - Anza Siku 14 Bure</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
@@ -68,7 +77,10 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Familia Yako</h2>
 <div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Siku 14 za kwanza ni <b>BURE</b></p>
 <button onclick="goRegister()">Anza Sasa Bure</button></div>
 </div>`}
-async function register(){let r=await api('/register-family','POST',{familyName:$('familyName').value,name:$('name').value,phone:$('phone').value,password:$('password').value});
+async function register(){
+if(!$('type').value)return alert('Chagua aina ya kikao');
+if(!+$('people').value)return alert('Weka idadi ya watu');
+let r=await api('/register-family','POST',{familyName:$('familyName').value,type:$('type').value,people:$('people').value,name:$('name').value,phone:$('phone').value,password:$('password').value});
 if(r.error)return alert(r.error);alert('Umesajiliwa vizuri');user=r;localStorage.setItem('user',JSON.stringify(r));load()}
 async function login(){let r=await api('/login','POST',{phone:$('phone').value,password:$('password').value});
 if(r.locked)return $('root').innerHTML='<div class="wrap" style="margin-top:30px"><div class="card"><h1>🔒 Mfumo Umefungwa</h1><p>'+r.message+'</p><button onclick="landing()">Rudi Mbele</button></div></div>';
@@ -81,10 +93,10 @@ function boss(){return user.member.role=='CHAIRMAN'||user.member.role=='TREASURE
 function show(){window.scrollTo(0,0);nav();let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0),paid=data.contributions.reduce((s,c)=>s+c.paid,0);
 let myDebt=data.contributions.filter(c=>c.memberId==user.member.id).reduce((s,c)=>s+c.amount-c.paid,0);
 let top=`<div class="hero" style="padding:30px 20px 60px;text-align:left"><h1 style="font-size:29px">${user.family.name}</h1>
-<p>Karibu ${user.member.name} - Imelipwa mpaka ${user.family.paidUntil}</p></div>
+<p>${user.family.type||''} - Watu ${user.family.people||data.members.length}<br>Karibu ${user.member.name} - Imelipwa mpaka ${user.family.paidUntil}</p></div>
 <div class="wrap"><div class="card"><div class="grid">
 <div class="stat">👥 Wanachama<b>${data.members.length}</b></div>
-<div class="stat">💵 Bei/Mwezi<b>${(data.members.length*1000).toLocaleString()}</b></div>
+<div class="stat">💵 Kulipa Mfumo/Mwezi<b>Tsh ${((user.family.people||data.members.length)*1000).toLocaleString()}</b></div>
 <div class="stat">🔴 Deni Lako<b class="debt">${myDebt.toLocaleString()}</b></div></div>`;
 let end='</div></div>';
 if(page=='home')$('root').innerHTML=top+`<h3>Chagua Huduma</h3><div class="menu">
