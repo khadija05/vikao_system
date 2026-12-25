@@ -61,6 +61,22 @@ Member who=members.findById(c.memberId).orElseThrow();
 Message x=new Message();x.familyId=c.familyId;x.memberId=c.memberId;
 x.text=who.name+" mchango "+c.month+": amelipa "+c.paid+"/"+c.amount+" deni "+(c.amount-c.paid);
 messages.save(x);return c;}
+@PutMapping("/contributions/{id}") public Contribution editContrib(
+@RequestHeader("Authorization") String h,@PathVariable Long id,@RequestBody Contribution c){
+Member me=auth(h);boss(me);
+Contribution old=contribs.findById(id).orElseThrow();
+if(!old.familyId.equals(me.familyId))throw new RuntimeException("Sio mchango wenu");
+old.month=c.month;old.amount=c.amount;old.paid=c.paid;contribs.save(old);
+Member who=members.findById(old.memberId).orElseThrow();
+Message x=new Message();x.familyId=old.familyId;x.memberId=old.memberId;
+x.text=who.name+" mchango umerekebishwa "+old.month+": amelipa "+old.paid+"/"+old.amount+" deni "+(old.amount-old.paid);
+messages.save(x);return old;}
+@DeleteMapping("/contributions/{id}") public Object delContrib(
+@RequestHeader("Authorization") String h,@PathVariable Long id){
+Member me=auth(h);boss(me);
+Contribution old=contribs.findById(id).orElseThrow();
+if(!old.familyId.equals(me.familyId))throw new RuntimeException("Sio mchango wenu");
+contribs.deleteById(id);return Map.of("message","Mchango umefutwa");}
 @GetMapping("/owner/dashboard") public Object dashboard(@RequestHeader("X-Owner-Key") String k){
 owner(k);List<Map<String,Object>> list=new ArrayList<>();long totalMembers=0,monthly=0,active=0;
 for(Family f:families.findAll()){long count=members.countByFamilyId(f.id);
