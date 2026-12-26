@@ -15,6 +15,11 @@ public ApiController(FamilyRepo f,MemberRepo m,MeetingRepo mt,ContributionRepo c
 families=f;members=m;meetings=mt;contribs=c;messages=msg;payments=p;}
 static final String OWNER_PASSWORD="OWNER123";
 
+@ExceptionHandler(Exception.class)
+public Object handleError(Exception e){
+e.printStackTrace();
+return err("Hitilafu: "+e.getMessage());}
+
 Map<String,String> err(String s){return Map.of("error",s);}
 boolean boss(Member m){return "CHAIRMAN".equals(m.getRole())||"TREASURER".equals(m.getRole());}
 boolean isOwner(Member m){return m!=null&&"OWNER".equals(m.getRole());}
@@ -84,6 +89,8 @@ return Map.of("message","Akaunti zote na data zote zimefutwa");}
 
 @PostMapping("/register-family")
 public Object register(@RequestBody Map<String,String> b){
+if(b.get("phone")==null||b.get("phone").isBlank())return err("Weka namba ya simu");
+if(b.get("password")==null||b.get("password").isBlank())return err("Weka password");
 if(members.findByPhone(b.get("phone"))!=null)return err("Namba hii imeshatumika");
 Family f=new Family();f.setName(b.get("familyName"));f.setType(b.get("type"));
 try{f.setPeople(Integer.parseInt(b.get("people")));}catch(Exception e){f.setPeople(1);}
