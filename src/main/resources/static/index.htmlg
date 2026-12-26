@@ -9,6 +9,7 @@
 .card{background:#fff;padding:22px;border-radius:26px;box-shadow:0 12px 35px #0002;margin-bottom:15px}
 input,select{width:100%;padding:15px;margin:6px 0;border:1px solid #dbe2ea;border-radius:15px;font-size:16px;background:#f8fafc}
 button{width:100%;padding:15px;margin:6px 0;border:0;border-radius:15px;background:#0f766e;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5}
 .green{background:#16a34a}.red{background:#dc2626}.white{background:#fff;color:#0f766e}.ghost{background:#e2e8f0;color:#334155}
 .waBtn{background:#25d366}.pdfBtn{background:#dc2626}
 .features{display:grid;grid-template-columns:1fr 1fr;gap:11px}
@@ -33,9 +34,12 @@ button{width:100%;padding:15px;margin:6px 0;border:0;border-radius:15px;backgrou
 .menu button:nth-child(4){background:linear-gradient(135deg,#ea580c,#f59e0b)}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
-let user=JSON.parse(localStorage.getItem('user')||'null'),data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing';
+let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
 const $=id=>document.getElementById(id);
 async function api(url,method='GET',body){try{let r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},body:body?JSON.stringify(body):null});return await r.json()}catch(e){return{error:'Backend haijibu, subiri dakika 1 ujaribu tena'}}}
+function once(btn){if(busy)return false;busy=true;if(btn){btn.disabled=true;btn.innerText='⏳ Subiri...'}return true}
+function done(){busy=false}
+function logout(){user=null;localStorage.removeItem('user');auth='landing';page='home';landing()}
 function goRegister(){auth='register';landing();setTimeout(()=>{let f=$('familyName');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}},100)}
 function calc(){let n=+$('people').value||0;$('total').innerHTML='Watu '+n+' × Tsh 1,000<b>Tsh '+(n*1000).toLocaleString()+' / mwezi</b>Siku 14 za kwanza BURE'}
 function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTML=`
@@ -46,7 +50,7 @@ function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTM
 <div class="wrap">
 ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
-<button onclick="login()">Ingia Sasa</button>
+<button onclick="login(this)">Ingia Sasa</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
 <p style="text-align:center">Huna akaunti? <a href="#" onclick="goRegister();return false">Sajili kikao</a></p></div>`:''}
 ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
@@ -58,7 +62,7 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <div class="total" id="total">Weka idadi ya watu<b>Tsh 0 / mwezi</b>Siku 14 za kwanza BURE</div>
 <input id="name" placeholder="Jina lako">
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
-<button class="green" onclick="register()">Sajili - Anza Siku 14 Bure</button>
+<button class="green" onclick="register(this)">Sajili - Anza Siku 14 Bure</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
 <p style="text-align:center">Una akaunti? <a href="#" onclick="auth='login';landing();return false">Ingia</a></p></div>`:''}
 <div class="card"><h2 style="text-align:center">Huduma Zetu</h2><div class="features">
@@ -80,22 +84,24 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Siku 14 za kwanza ni <b>BURE</b></p>
 <button onclick="goRegister()">Anza Sasa Bure</button></div>
 </div>`}
-async function register(){
+async function register(btn){
 if(!$('familyName').value.trim())return alert('Weka jina la kikao');
 if(!$('type').value)return alert('Chagua aina ya kikao');
 if(!+$('people').value)return alert('Weka idadi ya watu');
 if(!$('name').value.trim())return alert('Weka jina lako');
 if(!$('phone').value.trim())return alert('Weka namba ya simu');
 if($('password').value.length<4)return alert('Password iwe 4 au zaidi');
+if(!once(btn))return;
 let r=await api('/register-family','POST',{familyName:$('familyName').value,type:$('type').value,people:$('people').value,name:$('name').value,phone:$('phone').value,password:$('password').value});
-if(r.error)return alert(r.error);alert('Umesajiliwa vizuri');user=r;localStorage.setItem('user',JSON.stringify(r));load()}
-async function login(){
+done();if(r.error)return alert(r.error);alert('Umesajiliwa vizuri');user=r;load()}
+async function login(btn){
 if(!$('phone').value.trim())return alert('Weka namba ya simu');
 if(!$('password').value)return alert('Weka password');
-let r=await api('/login','POST',{phone:$('phone').value,password:$('password').value});
+if(!once(btn))return;
+let r=await api('/login','POST',{phone:$('phone').value,password:$('password').value});done();
 if(r.locked)return $('root').innerHTML='<div class="wrap" style="margin-top:30px"><div class="card"><h1>🔒 Mfumo Umefungwa</h1><p>'+r.message+'</p><button onclick="landing()">Rudi Mbele</button></div></div>';
-if(r.error)return alert(r.error);user=r;localStorage.setItem('user',JSON.stringify(r));load()}
-async function load(){data=await api('/my-data');if(data.error){alert(data.error);localStorage.clear();user=null;return landing()}show()}
+if(r.error)return alert(r.error);user=r;load()}
+async function load(){data=await api('/my-data');if(data.error){alert(data.error);return logout()}show()}
 function nav(){let n=[['home','🏠','Nyumbani'],['meetings','📅','Vikao'],['money','💰','Michango'],['members','👥','Wanachama'],['messages','💬','Ujumbe']];
 $('nav').innerHTML=n.map(x=>`<button class="${page==x[0]?'active':''}" onclick="page='${x[0]}';show()"><span>${x[1]}</span>${x[2]}</button>`).join('')}
 function mName(id){let m=data.members.find(x=>x.id==id);return m?m.name:id}
@@ -132,7 +138,8 @@ await navigator.share({files:[file],title:'Report ya Michango',text:reportText()
 function show(){window.scrollTo(0,0);nav();let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0),paid=data.contributions.reduce((s,c)=>s+c.paid,0);
 let myDebt=data.contributions.filter(c=>c.memberId==user.member.id).reduce((s,c)=>s+c.amount-c.paid,0);
 let top=`<div class="hero" style="padding:30px 20px 60px;text-align:left"><h1 style="font-size:29px">${user.family.name}</h1>
-<p>${user.family.type||''} - Watu ${user.family.people||data.members.length}<br>Karibu ${user.member.name} - Imelipwa mpaka ${user.family.paidUntil}</p></div>
+<p>${user.family.type||''} - Watu ${user.family.people||data.members.length}<br>Karibu ${user.member.name} - Imelipwa mpaka ${user.family.paidUntil}</p>
+<button class="red" onclick="logout()">🚪 Toka (Logout)</button></div>
 <div class="wrap"><div class="card"><div class="grid">
 <div class="stat">👥 Wanachama<b>${data.members.length}</b></div>
 <div class="stat">💵 Kulipa Mfumo/Mwezi<b>Tsh ${((user.family.people||data.members.length)*1000).toLocaleString()}</b></div>
@@ -143,15 +150,16 @@ if(page=='home')$('root').innerHTML=top+`<h3>Chagua Huduma</h3><div class="menu"
 <button onclick="page='members';show()">👥<br>Wanachama</button><button onclick="page='messages';show()">💬<br>Ujumbe</button></div>
 <button class="pdfBtn" onclick="pdfReport()">📄 Tengeneza Report PDF - Tuma WhatsApp</button>
 <button class="waBtn" onclick="waGroup(reportText())">🟢 Tuma Report Group la WhatsApp</button>
-<h3>Ujumbe wa Mwisho</h3>${data.messages.slice(0,3).map(m=>`<div class="item">💬 ${m.text}</div>`).join('')||'Hakuna ujumbe'}
-<button class="red" onclick="localStorage.clear();location.reload()">Toka</button>`+end;
+<h3>Ujumbe wa Mwisho</h3>${data.messages.slice(0,3).map(m=>`<div class="item">💬 ${m.text}</div>`).join('')||'Hakuna ujumbe'}`+end;
 if(page=='meetings')$('root').innerHTML=top+`<h3>📅 Vikao</h3>
 ${data.meetings.map(m=>`<div class="item"><b>${m.title}</b><br>📆 ${m.date}<br>📍 ${m.place}<br>${m.minutes||''}
-${boss()?`<button class="green" onclick="sendMeeting(${m.id})">📩 Tuma Ujumbe Mfumoni</button>
-<button class="waBtn" onclick="waGroup(meetingText(data.meetings.find(x=>x.id==${m.id})))">🟢 Tuma Group la WhatsApp</button>`:''}</div>`).join('')||'Hakuna kikao'}
-${boss()?`<h3>Ongeza Kikao</h3><input id="mt" placeholder="Kichwa"><input id="md" type="date"><input id="mpl" placeholder="Mahali"><input id="mm" placeholder="Maelezo"><button onclick="addMeeting()">Ongeza Kikao</button>`:''}`+end;
+${boss()?`<button class="green" onclick="sendMeeting(${m.id},this)">📩 Tuma Ujumbe Mfumoni</button>
+<button class="waBtn" onclick="waGroup(meetingText(data.meetings.find(x=>x.id==${m.id})))">🟢 Tuma Group la WhatsApp</button>
+<button onclick="editMeeting(${m.id})">✏️ Edit Kikao</button>
+<button class="red" onclick="delMeeting(${m.id},this)">🗑 Futa Kikao</button>`:''}</div>`).join('')||'Hakuna kikao'}
+${boss()?`<h3>Ongeza Kikao</h3><input id="mt" placeholder="Kichwa"><input id="md" type="date"><input id="mpl" placeholder="Mahali"><input id="mm" placeholder="Maelezo"><button onclick="addMeeting(this)">Ongeza Kikao</button>`:''}`+end;
 if(page=='money')$('root').innerHTML=top+`<h3>💰 Michango</h3>
-${boss()?`<button class="green" onclick="sendAllDebts()">📩 Tuma Madeni Yote Mfumoni</button>
+${boss()?`<button class="green" onclick="sendAllDebts(this)">📩 Tuma Madeni Yote Mfumoni</button>
 <button class="waBtn" onclick="waGroup(debtsText())">🟢 Tuma Madeni Group la WhatsApp</button>
 <button class="pdfBtn" onclick="pdfReport()">📄 Report PDF - Tuma WhatsApp</button>
 <button class="waBtn" onclick="waGroup(reportText())">🟢 Tuma Report Group la WhatsApp</button>`:''}
@@ -159,36 +167,71 @@ ${boss()?`<button class="green" onclick="sendAllDebts()">📩 Tuma Madeni Yote M
 <div class="stat">Yamekusanywa<b>${paid.toLocaleString()}</b></div><div class="stat">Deni Lote<b class="debt">${debt.toLocaleString()}</b></div>
 <div class="stat">Michango<b>${data.contributions.length}</b></div></div>
 ${data.contributions.map(c=>`<div class="item"><b>${mName(c.memberId)}</b> - ${c.month}<br>Amelipa ${c.paid.toLocaleString()} / ${c.amount.toLocaleString()}<br>Deni <b class="debt">${(c.amount-c.paid).toLocaleString()}</b>
-${boss()&&c.amount>c.paid?`<button class="green" onclick="sendDebt(${c.id})">📩 Tuma Ujumbe Mfumoni</button>
+${boss()&&c.amount>c.paid?`<button class="green" onclick="sendDebt(${c.id},this)">📩 Tuma Ujumbe Mfumoni</button>
 <button class="waBtn" onclick="waPerson('${mPhone(c.memberId)}',debtText(data.contributions.find(x=>x.id==${c.id})))">🟢 Mtumie WhatsApp Yeye Mwenyewe</button>`:''}
-${boss()?`<button onclick="editContrib(${c.id},'${c.month}',${c.amount},${c.paid})">✏️ Edit</button>
-<button class="red" onclick="delContrib(${c.id})">🗑 Delete</button>`:''}</div>`).join('')||'Hakuna mchango'}
+${boss()?`<button onclick="editContrib(${c.id})">✏️ Edit Mchango</button>
+<button class="red" onclick="delContrib(${c.id},this)">🗑 Futa Mchango</button>`:''}</div>`).join('')||'Hakuna mchango'}
 ${boss()?`<h3>Andika Mchango</h3><select id="cm">${data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select>
 <input id="cmo" placeholder="Mwezi mfano Januari 2026"><input id="ca" type="number" placeholder="Anatakiwa kulipa">
-<input id="cp" type="number" placeholder="Amelipa"><button onclick="addContrib()">Hifadhi Mchango</button>`:''}`+end;
+<input id="cp" type="number" placeholder="Amelipa"><button onclick="addContrib(this)">Hifadhi Mchango</button>`:''}`+end;
 if(page=='members')$('root').innerHTML=top+`<h3>👥 Wanachama</h3>
 ${data.members.map(m=>`<div class="item"><b>${m.name}</b> <span class="badge">${m.role}</span><br>📱 ${m.phone}
-<a class="wa" href="https://wa.me/${m.phone}?text=${encodeURIComponent('Habari '+m.name+', kumbuka kikao na mchango wa '+user.family.name)}">Mtumie WhatsApp</a></div>`).join('')}
+<a class="wa" href="https://wa.me/${m.phone}?text=${encodeURIComponent('Habari '+m.name+', kumbuka kikao na mchango wa '+user.family.name)}">Mtumie WhatsApp</a>
+${boss()&&m.id!=user.member.id?`<button onclick="editMember(${m.id})">✏️ Edit Mwanachama</button>
+<button class="red" onclick="delMember(${m.id},this)">🗑 Futa Mwanachama na Record Zake</button>`:''}</div>`).join('')}
 ${boss()?`<h3>Ongeza Mwanachama</h3><input id="mn" placeholder="Jina lake"><input id="mp" placeholder="Simu mfano 0712345678">
-<input id="mpw" placeholder="Password yake"><button onclick="addMember()">Ongeza Mwanachama</button>`:''}`+end;
+<input id="mpw" placeholder="Password yake"><button onclick="addMember(this)">Ongeza Mwanachama</button>`:''}`+end;
 if(page=='messages')$('root').innerHTML=top+`<h3>💬 Ujumbe Muhimu</h3>
 ${data.messages.map(m=>`<div class="item">💬 ${m.text}
 <button class="waBtn" onclick="waGroup(this.parentElement.innerText)">🟢 Tuma Group la WhatsApp</button></div>`).join('')||'Hakuna ujumbe'}`+end;}
-async function addMember(){let r=await api('/members','POST',{name:$('mn').value,phone:$('mp').value,password:$('mpw').value});if(r.error)return alert(r.error);alert('Ameongezwa');load()}
-async function addMeeting(){let r=await api('/meetings','POST',{title:$('mt').value,date:$('md').value,place:$('mpl').value,minutes:$('mm').value});if(r.error)return alert(r.error);alert('Kikao kimeongezwa na ujumbe umetumwa');load()}
-async function addContrib(){let r=await api('/contributions','POST',{memberId:+$('cm').value,month:$('cmo').value,amount:+$('ca').value,paid:+$('cp').value});if(r.error)return alert(r.error);alert('Mchango umehifadhiwa');load()}
-async function editContrib(id,month,amount,paid){
-let m=prompt('Mwezi',month);if(m==null)return;
-let a=prompt('Anatakiwa kulipa',amount);if(a==null)return;
-let p=prompt('Amelipa',paid);if(p==null)return;
-let r=await api('/contributions/'+id,'PUT',{month:m,amount:+a,paid:+p});
+async function addMember(btn){
+if(!$('mn').value.trim())return alert('Weka jina');
+if(!$('mp').value.trim())return alert('Weka simu');
+if(data.members.some(m=>m.phone==$('mp').value.trim()))return alert('Mwanachama huyu tayari yupo, simu imeshatumika');
+if(!once(btn))return;
+let r=await api('/members','POST',{name:$('mn').value,phone:$('mp').value,password:$('mpw').value});done();
+if(r.error)return alert(r.error);alert('Ameongezwa');load()}
+async function editMember(id){let m=data.members.find(x=>x.id==id);
+let n=prompt('Jina',m.name);if(n==null)return;
+let p=prompt('Simu',m.phone);if(p==null)return;
+let pw=prompt('Password mpya, acha wazi kama hutaki kubadili','');if(pw==null)return;
+if(!once())return;
+let r=await api('/members/'+id,'PUT',{name:n,phone:p,password:pw});done();
+if(r.error)return alert(r.error);alert('Mwanachama amerekebishwa');load()}
+async function delMember(id,btn){let m=data.members.find(x=>x.id==id);
+if(!confirm('Kumfuta '+m.name+' na michango yake yote?'))return;
+if(!once(btn))return;
+let r=await api('/members/'+id,'DELETE');done();
+if(r.error)return alert(r.error);alert('Amefutwa na record zake');load()}
+async function addMeeting(btn){if(!once(btn))return;let r=await api('/meetings','POST',{title:$('mt').value,date:$('md').value,place:$('mpl').value,minutes:$('mm').value});done();if(r.error)return alert(r.error);alert('Kikao kimeongezwa na ujumbe umetumwa');load()}
+async function editMeeting(id){let m=data.meetings.find(x=>x.id==id);
+let t=prompt('Kichwa',m.title);if(t==null)return;
+let d=prompt('Tarehe mfano 2026-01-10',m.date);if(d==null)return;
+let p=prompt('Mahali',m.place);if(p==null)return;
+let mm=prompt('Maelezo',m.minutes||'');if(mm==null)return;
+if(!once())return;
+let r=await api('/meetings/'+id,'PUT',{title:t,date:d,place:p,minutes:mm});done();
+if(r.error)return alert(r.error);alert('Kikao kimerekebishwa');load()}
+async function delMeeting(id,btn){
+if(!confirm('Kufuta kikao hiki kabisa?'))return;
+if(!once(btn))return;
+let r=await api('/meetings/'+id,'DELETE');done();
+if(r.error)return alert(r.error);alert('Kikao kimefutwa');load()}
+async function addContrib(btn){if(!once(btn))return;let r=await api('/contributions','POST',{memberId:+$('cm').value,month:$('cmo').value,amount:+$('ca').value,paid:+$('cp').value});done();if(r.error)return alert(r.error);alert('Mchango umehifadhiwa');load()}
+async function editContrib(id){let c=data.contributions.find(x=>x.id==id);
+let m=prompt('Mwezi',c.month);if(m==null)return;
+let a=prompt('Anatakiwa kulipa',c.amount);if(a==null)return;
+let p=prompt('Amelipa',c.paid);if(p==null)return;
+if(!once())return;
+let r=await api('/contributions/'+id,'PUT',{month:m,amount:+a,paid:+p});done();
 if(r.error)return alert(r.error);alert('Mchango umerekebishwa');load()}
-async function delContrib(id){
+async function delContrib(id,btn){
 if(!confirm('Una uhakika kufuta mchango huu?'))return;
-let r=await api('/contributions/'+id,'DELETE');
+if(!once(btn))return;
+let r=await api('/contributions/'+id,'DELETE');done();
 if(r.error)return alert(r.error);alert('Mchango umefutwa');load()}
-async function sendMeeting(id){let r=await api('/messages/meeting/'+id,'POST');alert(r.error||r.message);load()}
-async function sendDebt(id){let r=await api('/messages/debt/'+id,'POST');alert(r.error||r.message);load()}
-async function sendAllDebts(){let r=await api('/messages/debts/all','POST');alert(r.error||r.message);load()}
-user?load():landing();
+async function sendMeeting(id,btn){if(!once(btn))return;let r=await api('/messages/meeting/'+id,'POST');done();alert(r.error||r.message);load()}
+async function sendDebt(id,btn){if(!once(btn))return;let r=await api('/messages/debt/'+id,'POST');done();alert(r.error||r.message);load()}
+async function sendAllDebts(btn){if(!once(btn))return;let r=await api('/messages/debts/all','POST');done();alert(r.error||r.message);load()}
+landing();
 </script></body></html>
