@@ -48,6 +48,13 @@ r.put("message","Muda wenu umeisha. Lipeni Tsh "+((f.getPeople()==null?1:f.getPe
 return r;}
 return session(m);}
 
+@PostMapping("/forgot-password")
+public Object forgot(@RequestBody Map<String,String> b){
+Member m=members.findByPhone(b.get("phone"));
+if(m==null)return err("Namba hii haipo kwenye mfumo");
+msg(m.getFamilyId(),"🔑 "+m.getName()+" ("+m.getPhone()+") amesahau password, mwenyekiti amuwekee mpya kwenye Wanachama > Edit.");
+return Map.of("message","Ombi limetumwa kwa mwenyekiti wenu, atakupa password mpya");}
+
 @GetMapping("/my-data")
 public Object myData(@RequestHeader("Authorization") String h){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
