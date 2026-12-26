@@ -37,8 +37,8 @@ button:disabled{opacity:.5}
 let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
 const $=id=>document.getElementById(id);
 async function api(url,method='GET',body){try{let r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},body:body?JSON.stringify(body):null});return await r.json()}catch(e){return{error:'Backend haijibu, subiri dakika 1 ujaribu tena'}}}
-function once(btn){if(busy)return false;busy=true;if(btn){btn.disabled=true;btn.innerText='⏳ Subiri...'}return true}
-function done(){busy=false}
+function once(btn){if(busy)return false;busy=true;if(btn){btn.disabled=true;btn.dataset.old=btn.innerText;btn.innerText='⏳ Subiri...'}return true}
+function done(){busy=false;document.querySelectorAll('button:disabled').forEach(b=>{b.disabled=false;if(b.dataset.old)b.innerText=b.dataset.old})}
 function logout(){user=null;localStorage.removeItem('user');auth='landing';page='home';landing()}
 function goRegister(){auth='register';landing();setTimeout(()=>{let f=$('familyName');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}},100)}
 function calc(){let n=+$('people').value||0;$('total').innerHTML='Watu '+n+' × Tsh 1,000<b>Tsh '+(n*1000).toLocaleString()+' / mwezi</b>Siku 14 za kwanza BURE'}
@@ -51,6 +51,7 @@ function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTM
 ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
 <input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
 <button onclick="login(this)">Ingia Sasa</button>
+<button class="ghost" onclick="forgot(this)">🔑 Nimesahau Password</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
 <p style="text-align:center">Huna akaunti? <a href="#" onclick="goRegister();return false">Sajili kikao</a></p></div>`:''}
 ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
@@ -84,6 +85,12 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Siku 14 za kwanza ni <b>BURE</b></p>
 <button onclick="goRegister()">Anza Sasa Bure</button></div>
 </div>`}
+async function forgot(btn){
+let phone=$('phone').value.trim()||prompt('Weka namba yako ya simu');
+if(!phone)return;
+if(!once(btn))return;
+let r=await api('/forgot-password','POST',{phone});done();
+alert(r.error||r.message)}
 async function register(btn){
 if(!$('familyName').value.trim())return alert('Weka jina la kikao');
 if(!$('type').value)return alert('Chagua aina ya kikao');
