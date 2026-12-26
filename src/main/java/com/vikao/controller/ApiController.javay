@@ -4,7 +4,6 @@ import com.vikao.repository.*;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.*;
-
 @RestController
 @RequestMapping("/api")
 @CrossOrigin("*")
@@ -14,13 +13,16 @@ final ContributionRepo contribs;final MessageRepo messages;final PaymentRepo pay
 public ApiController(FamilyRepo f,MemberRepo m,MeetingRepo mt,ContributionRepo c,MessageRepo msg,PaymentRepo p){
 families=f;members=m;meetings=mt;contribs=c;messages=msg;payments=p;}
 static final String OWNER_PASSWORD="OWNER123";
-
+String normPhone(String p){
+if(p==null)return null;
+p=p.replaceAll("[^0-9]","");
+if(p.startsWith("255"))p="0"+p.substring(3);
+return p;}
 @ExceptionHandler(Exception.class)
 public Object handleError(Exception e){
-e.printStackTrace();
-Throwable c=e;while(c.getCause()!=null)c=c.getCause();
+e.printStackTrace();Throwable c=e;
+while(c.getCause()!=null)c=c.getCause();
 return err("Hitilafu: "+c.getMessage());}
-
 Map<String,String> err(String s){return Map.of("error",s);}
 boolean boss(Member m){return "CHAIRMAN".equals(m.getRole())||"TREASURER".equals(m.getRole());}
 boolean isOwner(Member m){return m!=null&&"OWNER".equals(m.getRole());}
@@ -87,16 +89,17 @@ contribs.deleteAll();messages.deleteAll();meetings.deleteAll();
 payments.deleteAll();members.deleteAll();families.deleteAll();
 return Map.of("message","Akaunti zote na data zote zimefutwa");}
 
-@PostMapping("/register-family")
+@PostMapping({"/register-family","/register","/signup"})
 public Object register(@RequestBody Map<String,String> b){
-if(b.get("phone")==null||b.get("phone").isBlank())return err("Weka namba ya simu");
+String phone=normPhone(b.get("phone"));
+if(phone==null||phone.isBlank())return err("Weka namba ya simu");
 if(b.get("password")==null||b.get("password").isBlank())return err("Weka password");
-if(members.findByPhone(b.get("phone"))!=null)return err("Namba hii imeshatumika");
+if(members.findByPhone(phone)!=null)return err("Namba hii imeshatumika");
 Family f=new Family();f.setName(b.get("familyName"));f.setType(b.get("type"));
 try{f.setPeople(Integer.parseInt(b.get("people")));}catch(Exception e){f.setPeople(1);}
-f.setPaidUntil(LocalDate.now().plusDays(14));families.save(f);
+f.setPaidUntil(LocalDate.now().plusDays(14));f.setSuspended(false);families.save(f);
 Member m=new Member();m.setFamilyId(f.getId());m.setName(b.get("name"));
-m.setPhone(b.get("phone"));m.setPassword(b.get("password"));m.setRole("CHAIRMAN");
+m.setPhone(phone);m.setPassword(b.get("password"));m.setRole("CHAIRMAN");
 members.save(m);msg(f.getId(),"Karibu "+f.getName()+", kikao kimesajiliwa.");
 return session(m);}
 
@@ -109,7 +112,7 @@ Family f=new Family();f.setId(0L);f.setName("Owner Dashboard");
 f.setType("OWNER");f.setPeople(0);
 Map<String,Object> r=new HashMap<>();
 r.put("token","OWNER:"+OWNER_PASSWORD);r.put("member",o);r.put("family",f);return r;}
-Member m=members.findByPhone(b.get("phone"));
+Member m=members.findByPhone(normPhone(b.get("phone")));
 if(m==null||!m.getPassword().equals(b.get("password")))return err("Simu au password si sahihi");
 Family f=families.findById(m.getFamilyId()).orElse(null);
 if(f!=null&&f.getPaidUntil()!=null&&f.getPaidUntil().isBefore(LocalDate.now())){
@@ -120,7 +123,7 @@ return session(m);}
 
 @PostMapping("/forgot-password")
 public Object forgot(@RequestBody Map<String,String> b){
-Member m=members.findByPhone(b.get("phone"));
+Member m=members.findByPhone(normPhone(b.get("phone")));
 if(m==null)return err("Namba hii haipo kwenye mfumo");
 msg(m.getFamilyId(),"🔑 "+m.getName()+" ("+m.getPhone()+") amesahau password, mwenyekiti amuwekee mpya kwenye Wanachama > Edit.");
 return Map.of("message","Ombi limetumwa kwa mwenyekiti wenu, atakupa password mpya");}
@@ -139,9 +142,10 @@ Collections.reverse(ms);r.put("messages",ms);return r;}
 public Object addMember(@RequestHeader("Authorization") String h,@RequestBody Map<String,String> b){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
 if(!boss(me))return err("Huna ruhusa");
-if(members.findByPhone(b.get("phone"))!=null)return err("Namba hii imeshatumika");
+String phone=normPhone(b.get("phone"));
+if(members.findByPhone(phone)!=null)return err("Namba hii imeshatumika");
 Member m=new Member();m.setFamilyId(me.getFamilyId());m.setName(b.get("name"));
-m.setPhone(b.get("phone"));m.setPassword(b.get("password"));m.setRole("MEMBER");
+m.setPhone(phone);m.setPassword(b.get("password"));m.setRole("MEMBER");
 members.save(m);return Map.of("message","Mwanachama ameongezwa");}
 
 @PutMapping("/members/{id}")
@@ -151,7 +155,7 @@ if(!boss(me))return err("Huna ruhusa");
 Member m=members.findById(id).orElse(null);
 if(m==null||!m.getFamilyId().equals(me.getFamilyId()))return err("Mwanachama hayupo");
 if(b.get("name")!=null&&!b.get("name").isBlank())m.setName(b.get("name"));
-if(b.get("phone")!=null&&!b.get("phone").isBlank())m.setPhone(b.get("phone"));
+if(b.get("phone")!=null&&!b.get("phone").isBlank())m.setPhone(normPhone(b.get("phone")));
 if(b.get("password")!=null&&!b.get("password").isBlank())m.setPassword(b.get("password"));
 members.save(m);return Map.of("message","Mwanachama amerekebishwa");}
 
@@ -202,8 +206,9 @@ Member me=auth(h);if(me==null)return err("Ingia kwanza");
 if(!boss(me))return err("Huna ruhusa");
 Long memberId=Long.parseLong(String.valueOf(b.get("memberId")));
 String month=String.valueOf(b.get("month"));
-Contribution c=contribs.findByFamilyIdAndMemberIdAndMonth(me.getFamilyId(),memberId,month);
-if(c==null){c=new Contribution();c.setFamilyId(me.getFamilyId());c.setMemberId(memberId);c.setMonth(month);}
+String name=b.get("name")==null||String.valueOf(b.get("name")).isBlank()?"Mchango":String.valueOf(b.get("name")).trim();
+Contribution c=contribs.findByFamilyIdAndMemberIdAndMonthAndName(me.getFamilyId(),memberId,month,name);
+if(c==null){c=new Contribution();c.setFamilyId(me.getFamilyId());c.setMemberId(memberId);c.setMonth(month);c.setName(name);}
 c.setAmount(Long.parseLong(String.valueOf(b.get("amount"))));
 c.setPaid(Long.parseLong(String.valueOf(b.get("paid"))));
 contribs.save(c);return Map.of("message","Mchango umehifadhiwa");}
@@ -214,6 +219,7 @@ Member me=auth(h);if(me==null)return err("Ingia kwanza");
 if(!boss(me))return err("Huna ruhusa");
 Contribution c=contribs.findById(id).orElse(null);
 if(c==null||!c.getFamilyId().equals(me.getFamilyId()))return err("Mchango haupo");
+if(b.get("name")!=null)c.setName(String.valueOf(b.get("name")));
 c.setMonth(String.valueOf(b.get("month")));
 c.setAmount(Long.parseLong(String.valueOf(b.get("amount"))));
 c.setPaid(Long.parseLong(String.valueOf(b.get("paid"))));
@@ -243,7 +249,7 @@ if(!boss(me))return err("Huna ruhusa");
 Contribution c=contribs.findById(id).orElse(null);
 if(c==null||!c.getFamilyId().equals(me.getFamilyId()))return err("Mchango haupo");
 Member m=members.findById(c.getMemberId()).orElse(null);
-msg(me.getFamilyId(),"Ukumbusho wa deni: "+(m==null?"":m.getName())+" deni la "+c.getMonth()+" ni "+(c.getAmount()-c.getPaid()));
+msg(me.getFamilyId(),"Ukumbusho wa deni: "+(m==null?"":m.getName())+" "+(c.getName()==null?"Mchango":c.getName())+" wa "+c.getMonth()+" deni ni "+(c.getAmount()-c.getPaid()));
 return Map.of("message","Ujumbe umetumwa");}
 
 @PostMapping("/messages/debts/all")
@@ -254,8 +260,9 @@ StringBuilder s=new StringBuilder("Madeni: ");
 for(Contribution c:contribs.findByFamilyId(me.getFamilyId())){
 if(c.getAmount()>c.getPaid()){
 Member m=members.findById(c.getMemberId()).orElse(null);
-s.append(m==null?"":m.getName()).append(" ").append(c.getMonth())
-.append(" deni ").append(c.getAmount()-c.getPaid()).append("; ");}}
+s.append(m==null?"":m.getName()).append(" ")
+.append(c.getName()==null?"Mchango":c.getName()).append(" ")
+.append(c.getMonth()).append(" deni ").append(c.getAmount()-c.getPaid()).append("; ");}}
 msg(me.getFamilyId(),s.toString());
 return Map.of("message","Madeni yametumwa");}
 }
