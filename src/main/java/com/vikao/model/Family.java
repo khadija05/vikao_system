@@ -9,6 +9,8 @@ private String name;
 private String type;
 private Integer people;
 private LocalDate paidUntil;
+@Column(nullable=false)
+private Boolean suspended=false;
 public Long getId(){return id;}
 public void setId(Long id){this.id=id;}
 public String getName(){return name;}
@@ -19,4 +21,6 @@ public Integer getPeople(){return people;}
 public void setPeople(Integer people){this.people=people;}
 public LocalDate getPaidUntil(){return paidUntil;}
 public void setPaidUntil(LocalDate paidUntil){this.paidUntil=paidUntil;}
+public Boolean getSuspended(){return suspended;}
+public void setSuspended(Boolean suspended){this.suspended=suspended;}
 }
