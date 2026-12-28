@@ -34,7 +34,7 @@ button:disabled{opacity:.5}
 .menu button:nth-child(4){background:linear-gradient(135deg,#ea580c,#f59e0b)}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
-let user=JSON.parse(localStorage.getItem('user')||'null'),data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
+let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(url,method='GET',body){
@@ -103,20 +103,20 @@ if(!$('name').value.trim())return alert('Weka jina lako');
 if(!$('phone').value.trim())return alert('Weka namba ya simu');
 if($('password').value.length<4)return alert('Password iwe 4 au zaidi');
 let r=await send(btn,'/register-family','POST',{familyName:$('familyName').value.trim(),type:$('type').value,people:$('people').value,name:$('name').value.trim(),phone:$('phone').value.trim(),password:$('password').value});
-if(!r)return;alert('Umesajiliwa vizuri');user=r;localStorage.setItem('user',JSON.stringify(r));load()}
+if(!r)return;alert('Umesajiliwa vizuri');user=r;load()}
 async function login(btn){
 if(!$('phone').value.trim())return alert('Weka namba ya simu');
 if(!$('password').value)return alert('Weka password');
 let r=await send(btn,'/login','POST',{phone:$('phone').value.trim(),password:$('password').value});
 if(!r)return;
-if(r.locked)return $('root').innerHTML='<div class="wrap" style="margin-top:30px"><div class="card"><h1>🔒 Mfumo Umefungwa</h1><p>'+esc(r.message)+'</p><button onclick="landing()">Rudi Mbele</button></div></div>';
+if(r.locked)return $('root').innerHTML='<div class="wrap" style="margin-top:30px"><div class="card"><h1>🔒 Mfumo Umefungwa</h1><p>'+esc(r.message)+'</p><button onclick="auth=\'landing\';landing()">Rudi Mbele</button></div></div>';
 if(r.member.role=='OWNER')return location.href='/owner.html';
-user=r;localStorage.setItem('user',JSON.stringify(r));load()}
+user=r;load()}
 async function forgot(btn){
 let phone=$('phone').value.trim();if(!phone)return alert('Weka namba yako kwanza');
 let r=await send(btn,'/forgot-password','POST',{phone});
 if(r)alert(r.message)}
-async function load(){data=await api('/my-data');if(data.error){alert(data.error);localStorage.clear();user=null;return landing()}show()}
+async function load(){data=await api('/my-data');if(data.error){alert(data.error);user=null;auth='landing';return landing()}show()}
 function nav(){let n=[['home','🏠','Nyumbani'],['meetings','📅','Vikao'],['money','💰','Michango'],['members','👥','Wanachama'],['messages','💬','Ujumbe']];
 $('nav').innerHTML=n.map(x=>`<button class="${page==x[0]?'active':''}" onclick="page='${x[0]}';show()"><span>${x[1]}</span>${x[2]}</button>`).join('')}
 function mName(id){let m=data.members.find(x=>x.id==id);return m?m.name:id}
@@ -278,5 +278,5 @@ if(r){alert(r.message);load()}}
 async function sendMeeting(id,btn){let r=await send(btn,'/messages/meeting/'+id,'POST',{});if(r){alert(r.message);load()}}
 async function sendDebt(id,btn){let r=await send(btn,'/messages/debt/'+id,'POST',{});if(r){alert(r.message);load()}}
 async function sendAllDebts(btn){let r=await send(btn,'/messages/debts/all','POST',{});if(r){alert(r.message);load()}}
-user?load():landing();
+localStorage.removeItem('user');auth='landing';landing();fetch('/').catch(()=>{});
 </script></body></html>
