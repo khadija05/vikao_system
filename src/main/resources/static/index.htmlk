@@ -32,11 +32,17 @@ button:disabled{opacity:.5}
 .menu button:nth-child(2){background:linear-gradient(135deg,#2563eb,#06b6d4)}
 .menu button:nth-child(3){background:linear-gradient(135deg,#9333ea,#ec4899)}
 .menu button:nth-child(4){background:linear-gradient(135deg,#ea580c,#f59e0b)}
+.warn{background:#fef2f2;border:2px solid #dc2626;color:#991b1b;padding:16px;border-radius:16px;text-align:center;font-weight:bold}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
 let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cleanPhone(p){return String(p||'').replace(/[\s-]/g,'')}
+function validPhone(p){return /^(0[67]\d{8}|255[67]\d{8}|\+255[67]\d{8})$/.test(cleanPhone(p))}
+function samePhone(a,b){let x=cleanPhone(a).replace(/^\+?255/,'0'),y=cleanPhone(b).replace(/^\+?255/,'0');return x==y}
+function limit(){return +(user&&user.family&&user.family.people)||0}
+function full(){return limit()>0&&data.members.length>=limit()}
 async function api(url,method='GET',body){
 try{let r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},
 body:body?JSON.stringify(body):null});
@@ -59,7 +65,7 @@ function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTM
 <button class="green" onclick="goRegister()">✨ Sajili Kikao - Siku 14 Bure</button></div>
 <div class="wrap">
 ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
-<input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
+<input id="phone" inputmode="tel" placeholder="Namba ya simu mfano 0712345678"><input id="password" type="password" placeholder="Password">
 <button onclick="login(this)">Ingia Sasa</button>
 <button class="ghost" onclick="forgot(this)">Nimesahau password</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
@@ -69,10 +75,10 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <select id="type"><option value="">-- Chagua Aina ya Kikao --</option>
 <option>Familia</option><option>Ukoo</option><option>Marafiki</option><option>Chama</option>
 <option>Kazini</option><option>Dini</option><option>Shule</option><option>Nyingine</option></select>
-<input id="people" type="number" min="1" placeholder="Idadi ya watu wenu" oninput="calc()">
+<input id="people" type="number" min="1" max="500" placeholder="Idadi ya watu wenu" oninput="calc()">
 <div class="total" id="total">Weka idadi ya watu<b>Tsh 0 / mwezi</b>Siku 14 za kwanza BURE</div>
 <input id="name" placeholder="Jina lako">
-<input id="phone" placeholder="Namba ya simu"><input id="password" type="password" placeholder="Password">
+<input id="phone" inputmode="tel" placeholder="Namba ya simu mfano 0712345678"><input id="password" type="password" placeholder="Password">
 <button class="green" onclick="register(this)">Sajili - Anza Siku 14 Bure</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
 <p style="text-align:center">Una akaunti? <a href="#" onclick="auth='login';landing();return false">Ingia</a></p></div>`:''}
@@ -96,25 +102,27 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <button onclick="goRegister()">Anza Sasa Bure</button></div>
 </div>`}
 async function register(btn){
-if(!$('familyName').value.trim())return alert('Weka jina la kikao');
+let people=+$('people').value;
+if($('familyName').value.trim().length<3)return alert('Weka jina la kikao, herufi 3 au zaidi');
 if(!$('type').value)return alert('Chagua aina ya kikao');
-if(!+$('people').value)return alert('Weka idadi ya watu');
-if(!$('name').value.trim())return alert('Weka jina lako');
-if(!$('phone').value.trim())return alert('Weka namba ya simu');
+if(!Number.isInteger(people)||people<1||people>500)return alert('Idadi ya watu iwe kati ya 1 na 500');
+if($('name').value.trim().length<3)return alert('Weka jina lako kamili');
+if(!validPhone($('phone').value))return alert('Namba ya simu si sahihi, mfano 0712345678');
 if($('password').value.length<4)return alert('Password iwe 4 au zaidi');
-let r=await send(btn,'/register-family','POST',{familyName:$('familyName').value.trim(),type:$('type').value,people:$('people').value,name:$('name').value.trim(),phone:$('phone').value.trim(),password:$('password').value});
-if(!r)return;alert('Umesajiliwa vizuri');user=r;load()}
+let r=await send(btn,'/register-family','POST',{familyName:$('familyName').value.trim(),type:$('type').value,people,name:$('name').value.trim(),phone:cleanPhone($('phone').value),password:$('password').value});
+if(!r)return;alert('Umesajiliwa vizuri. Unaweza kuongeza wanachama '+people+' tu.');user=r;load()}
 async function login(btn){
-if(!$('phone').value.trim())return alert('Weka namba ya simu');
+if(!validPhone($('phone').value))return alert('Namba ya simu si sahihi, mfano 0712345678');
 if(!$('password').value)return alert('Weka password');
-let r=await send(btn,'/login','POST',{phone:$('phone').value.trim(),password:$('password').value});
+let r=await send(btn,'/login','POST',{phone:cleanPhone($('phone').value),password:$('password').value});
 if(!r)return;
 if(r.locked)return $('root').innerHTML='<div class="wrap" style="margin-top:30px"><div class="card"><h1>🔒 Mfumo Umefungwa</h1><p>'+esc(r.message)+'</p><button onclick="auth=\'landing\';landing()">Rudi Mbele</button></div></div>';
 if(r.member.role=='OWNER')return location.href='/owner.html';
 user=r;load()}
 async function forgot(btn){
-let phone=$('phone').value.trim();if(!phone)return alert('Weka namba yako kwanza');
-let r=await send(btn,'/forgot-password','POST',{phone});
+let phone=$('phone').value.trim();
+if(!validPhone(phone))return alert('Weka namba sahihi kwanza, mfano 0712345678');
+let r=await send(btn,'/forgot-password','POST',{phone:cleanPhone(phone)});
 if(r)alert(r.message)}
 async function load(){data=await api('/my-data');if(data.error){alert(data.error);user=null;auth='landing';return landing()}show()}
 function nav(){let n=[['home','🏠','Nyumbani'],['meetings','📅','Vikao'],['money','💰','Michango'],['members','👥','Wanachama'],['messages','💬','Ujumbe']];
@@ -180,10 +188,10 @@ function show(){window.scrollTo(0,0);nav();
 let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0),paid=data.contributions.reduce((s,c)=>s+c.paid,0);
 let myDebt=data.contributions.filter(c=>c.memberId==user.member.id).reduce((s,c)=>s+c.amount-c.paid,0);
 let top=`<div class="hero" style="padding:30px 20px 60px;text-align:left"><h1 style="font-size:29px">${esc(user.family.name)}</h1>
-<p>${esc(user.family.type||'')} - Watu ${user.family.people||data.members.length}<br>Karibu ${esc(user.member.name)} - Imelipwa mpaka ${esc(user.family.paidUntil)}</p></div>
+<p>${esc(user.family.type||'')} - Watu ${limit()||data.members.length}<br>Karibu ${esc(user.member.name)} - Imelipwa mpaka ${esc(user.family.paidUntil)}</p></div>
 <div class="wrap"><div class="card"><div class="grid">
-<div class="stat">👥 Wanachama<b>${data.members.length}</b></div>
-<div class="stat">💵 Kulipa Mfumo/Mwezi<b>Tsh ${((user.family.people||data.members.length)*1000).toLocaleString()}</b></div>
+<div class="stat">👥 Wanachama<b>${data.members.length} / ${limit()||data.members.length}</b></div>
+<div class="stat">💵 Kulipa Mfumo/Mwezi<b>Tsh ${((limit()||data.members.length)*1000).toLocaleString()}</b></div>
 <div class="stat">🔴 Deni Lako<b class="debt">${myDebt.toLocaleString()}</b></div></div>`;
 let end='</div></div>';
 if(page=='home')$('root').innerHTML=top+`<h3>Chagua Huduma</h3><div class="menu">
@@ -215,61 +223,88 @@ ${boss()?`<button onclick="editContrib(${c.id})">✏️ Edit</button>
 <button class="red" onclick="delContrib(${c.id},this)">🗑 Delete</button>`:''}</div>`).join('')||'Hakuna mchango'}
 ${boss()?`<h3>Andika Mchango</h3><select id="cm">${data.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>
 <input id="cname" placeholder="Jina la mchango mfano Akiba, Ada, Msiba">
-<input id="cmo" placeholder="Mwezi mfano Januari 2026"><input id="ca" type="number" placeholder="Anatakiwa kulipa">
-<input id="cp" type="number" placeholder="Amelipa"><button onclick="addContrib(this)">Hifadhi Mchango</button>`:''}`+end;
-if(page=='members')$('root').innerHTML=top+`<h3>👥 Wanachama</h3>
+<input id="cmo" placeholder="Mwezi mfano Januari 2026"><input id="ca" type="number" min="1" placeholder="Anatakiwa kulipa">
+<input id="cp" type="number" min="0" placeholder="Amelipa"><button onclick="addContrib(this)">Hifadhi Mchango</button>`:''}`+end;
+if(page=='members')$('root').innerHTML=top+`<h3>👥 Wanachama ${data.members.length} / ${limit()}</h3>
+<p style="text-align:center">Nafasi zilizobaki: <b>${Math.max(0,limit()-data.members.length)}</b></p>
 ${data.members.map(m=>`<div class="item"><b>${esc(m.name)}</b> <span class="badge">${esc(m.role)}</span><br>📱 ${esc(m.phone)}
 <a class="wa" target="_blank" href="https://wa.me/${waNum(m.phone)}?text=${encodeURIComponent('Habari '+m.name+', kumbuka kikao na mchango wa '+user.family.name)}">Mtumie WhatsApp</a>
 ${boss()?`<button class="blue" onclick="editMember(${m.id})">✏️ Edit</button>
 <button class="red" onclick="delMember(${m.id},this)">🗑 Delete</button>`:''}</div>`).join('')}
-${boss()?`<h3>Ongeza Mwanachama</h3><input id="mn" placeholder="Jina lake"><input id="mp" placeholder="Simu mfano 0712345678">
-<input id="mpw" placeholder="Password yake"><button onclick="addMember(this)">Ongeza Mwanachama</button>`:''}`+end;
+${boss()?(full()?`<div class="warn">🔒 Wanachama wamejaa ${data.members.length}/${limit()}<br>Huziwezi kuongeza mwingine. Kuongeza idadi, ongeza kiwango cha malipo kwanza.</div>`
+:`<h3>Ongeza Mwanachama</h3><input id="mn" placeholder="Jina lake"><input id="mp" inputmode="tel" placeholder="Simu mfano 0712345678">
+<input id="mpw" placeholder="Password yake"><button onclick="addMember(this)">Ongeza Mwanachama</button>`):''}`+end;
 if(page=='messages')$('root').innerHTML=top+`<h3>💬 Ujumbe Muhimu</h3>
 ${data.messages.map((m,i)=>`<div class="item">💬 ${esc(m.text)}
 <button class="waBtn" onclick="waGroup(data.messages[${i}].text)">🟢 Tuma Group la WhatsApp</button></div>`).join('')||'Hakuna ujumbe'}`+end;}
 async function addMember(btn){
-if(!$('mn').value.trim()||!$('mp').value.trim()||!$('mpw').value)return alert('Jaza jina, simu na password');
-let r=await send(btn,'/members','POST',{name:$('mn').value.trim(),phone:$('mp').value.trim(),password:$('mpw').value});
+if(full())return alert('Wanachama wamejaa '+data.members.length+'/'+limit()+'. Huwezi kuongeza mwingine mpaka uongeze idadi ya malipo.');
+if($('mn').value.trim().length<3)return alert('Weka jina kamili la mwanachama');
+if(!validPhone($('mp').value))return alert('Namba ya simu si sahihi, mfano 0712345678');
+if($('mpw').value.length<4)return alert('Password yake iwe 4 au zaidi');
+if(data.members.some(m=>samePhone(m.phone,$('mp').value)))return alert('Namba hii tayari ipo kwa mwanachama mwingine');
+let r=await send(btn,'/members','POST',{name:$('mn').value.trim(),phone:cleanPhone($('mp').value),password:$('mpw').value});
 if(r){alert('Ameongezwa');load()}}
 async function editMember(id){
 let m=data.members.find(x=>x.id==id);
 let name=prompt('Jina',m.name);if(name==null)return;
+if(name.trim().length<3)return alert('Jina liwe herufi 3 au zaidi');
 let phone=prompt('Simu',m.phone);if(phone==null)return;
+if(!validPhone(phone))return alert('Namba ya simu si sahihi, mfano 0712345678');
+if(data.members.some(x=>x.id!=id&&samePhone(x.phone,phone)))return alert('Namba hii tayari ipo kwa mwanachama mwingine');
 let password=prompt('Password mpya, acha tupu kama hutaki kubadili','');if(password==null)return;
-let r=await send(null,'/members/'+id,'PUT',{name,phone,password});
+if(password&&password.length<4)return alert('Password iwe 4 au zaidi');
+let r=await send(null,'/members/'+id,'PUT',{name:name.trim(),phone:cleanPhone(phone),password});
 if(r){alert(r.message);load()}}
 async function delMember(id,btn){
 if(!confirm('Kumfuta mwanachama huyu na record zake?'))return;
 let r=await send(btn,'/members/'+id,'DELETE');
 if(r){alert(r.message);load()}}
 async function addMeeting(btn){
-if(!$('mt').value.trim()||!$('md').value)return alert('Weka kichwa na tarehe');
+if($('mt').value.trim().length<3)return alert('Weka kichwa cha kikao');
+if(!$('md').value)return alert('Chagua tarehe ya kikao');
+if($('md').value<new Date().toISOString().slice(0,10))return alert('Tarehe ya kikao isiwe iliyopita');
+if($('mpl').value.trim().length<2)return alert('Weka mahali pa kikao');
 let r=await send(btn,'/meetings','POST',{title:$('mt').value.trim(),date:$('md').value,place:$('mpl').value.trim(),minutes:$('mm').value.trim()});
 if(r){alert('Kikao kimeongezwa na ujumbe umetumwa');load()}}
 async function editMeeting(id){
 let m=data.meetings.find(x=>x.id==id);
 let title=prompt('Kichwa',m.title);if(title==null)return;
+if(title.trim().length<3)return alert('Kichwa kiwe herufi 3 au zaidi');
 let date=prompt('Tarehe mfano 2026-12-30',m.date);if(date==null)return;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Tarehe si sahihi, mfano 2026-12-30');
 let place=prompt('Mahali',m.place||'');if(place==null)return;
+if(place.trim().length<2)return alert('Weka mahali pa kikao');
 let minutes=prompt('Maelezo',m.minutes||'');if(minutes==null)return;
-let r=await send(null,'/meetings/'+id,'PUT',{title,date,place,minutes});
+let r=await send(null,'/meetings/'+id,'PUT',{title:title.trim(),date,place:place.trim(),minutes:minutes.trim()});
 if(r){alert(r.message);load()}}
 async function delMeeting(id,btn){
 if(!confirm('Kufuta kikao hiki?'))return;
 let r=await send(btn,'/meetings/'+id,'DELETE');
 if(r){alert(r.message);load()}}
 async function addContrib(btn){
-if(!$('cname').value.trim())return alert('Weka jina la mchango');
-if(!$('cmo').value.trim()||!+$('ca').value)return alert('Weka mwezi na kiasi');
-let r=await send(btn,'/contributions','POST',{memberId:+$('cm').value,name:$('cname').value.trim(),month:$('cmo').value.trim(),amount:+$('ca').value,paid:+$('cp').value||0});
+let amount=+$('ca').value,paid=$('cp').value===''?0:+$('cp').value;
+if(!$('cm').value)return alert('Chagua mwanachama');
+if($('cname').value.trim().length<2)return alert('Weka jina la mchango');
+if($('cmo').value.trim().length<3)return alert('Weka mwezi, mfano Januari 2026');
+if(!amount||amount<=0)return alert('Kiasi anatakiwa kulipa kiwe zaidi ya 0');
+if(isNaN(paid)||paid<0)return alert('Kiasi alicholipa kisiwe chini ya 0');
+if(paid>amount)return alert('Amelipa zaidi ya anatakiwa. Angalia kiasi.');
+let r=await send(btn,'/contributions','POST',{memberId:+$('cm').value,name:$('cname').value.trim(),month:$('cmo').value.trim(),amount,paid});
 if(r){alert('Mchango umehifadhiwa');load()}}
 async function editContrib(id){
 let c=data.contributions.find(x=>x.id==id);
 let name=prompt('Jina la mchango',c.name||'Mchango');if(name==null)return;
+if(name.trim().length<2)return alert('Weka jina la mchango');
 let month=prompt('Mwezi',c.month);if(month==null)return;
+if(month.trim().length<3)return alert('Weka mwezi sahihi');
 let amount=prompt('Anatakiwa kulipa',c.amount);if(amount==null)return;
 let paid=prompt('Amelipa',c.paid);if(paid==null)return;
-let r=await send(null,'/contributions/'+id,'PUT',{name,month,amount:+amount,paid:+paid});
+amount=+amount;paid=+paid;
+if(!amount||amount<=0)return alert('Kiasi anatakiwa kulipa kiwe zaidi ya 0');
+if(isNaN(paid)||paid<0)return alert('Kiasi alicholipa kisiwe chini ya 0');
+if(paid>amount)return alert('Amelipa zaidi ya anatakiwa. Angalia kiasi.');
+let r=await send(null,'/contributions/'+id,'PUT',{name:name.trim(),month:month.trim(),amount,paid});
 if(r){alert(r.message);load()}}
 async function delContrib(id,btn){
 if(!confirm('Una uhakika kufuta mchango huu?'))return;
