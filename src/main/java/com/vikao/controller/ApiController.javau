@@ -18,6 +18,9 @@ if(p==null)return null;
 p=p.replaceAll("[^0-9]","");
 if(p.startsWith("255"))p="0"+p.substring(3);
 return p;}
+boolean validPhone(String p){return p!=null&&p.matches("0[67][0-9]{8}");}
+boolean blank(String s){return s==null||s.isBlank();}
+String trim(String s){return s==null?"":s.trim();}
 @ExceptionHandler(Exception.class)
 public Object handleError(Exception e){
 e.printStackTrace();Throwable c=e;
@@ -26,6 +29,14 @@ return err("Hitilafu: "+c.getMessage());}
 Map<String,String> err(String s){return Map.of("error",s);}
 boolean boss(Member m){return "CHAIRMAN".equals(m.getRole())||"TREASURER".equals(m.getRole());}
 boolean isOwner(Member m){return m!=null&&"OWNER".equals(m.getRole());}
+boolean locked(Member m){
+if(m==null||isOwner(m))return false;
+Family f=families.findById(m.getFamilyId()).orElse(null);
+return f==null||f.getPaidUntil()==null||f.getPaidUntil().isBefore(LocalDate.now());}
+Map<String,String> lockErr(Member m){
+Family f=families.findById(m.getFamilyId()).orElse(null);
+int people=f==null||f.getPeople()==null?1:f.getPeople();
+return err("🔒 Muda wenu umeisha. Lipeni Tsh "+(people*1000)+" kuendelea kutumia mfumo.");}
 Member auth(String h){
 try{String t=h.replace("Bearer ","").trim();
 if(t.equals("OWNER:"+OWNER_PASSWORD)){
@@ -59,6 +70,13 @@ Family f=families.findById(id).orElse(null);
 if(f==null)return err("Akaunti haipo");
 int months=1;
 try{months=Integer.parseInt(String.valueOf(b.get("months")));}catch(Exception e){}
+if(months<1||months>12)return err("Miezi iwe kati ya 1 na 12");
+if(b.get("people")!=null){
+try{int people=Integer.parseInt(String.valueOf(b.get("people")));
+if(people<1||people>500)return err("Idadi ya watu iwe kati ya 1 na 500");
+if(people<members.findByFamilyId(f.getId()).size())
+return err("Idadi haiwezi kuwa chini ya wanachama waliopo "+members.findByFamilyId(f.getId()).size());
+f.setPeople(people);}catch(NumberFormatException e){return err("Idadi ya watu si sahihi");}}
 LocalDate base=LocalDate.now();
 if(f.getPaidUntil()!=null&&f.getPaidUntil().isAfter(base))base=f.getPaidUntil();
 f.setPaidUntil(base.plusDays(30L*months));families.save(f);
@@ -92,13 +110,19 @@ return Map.of("message","Akaunti zote na data zote zimefutwa");}
 @PostMapping({"/register-family","/register","/signup"})
 public Object register(@RequestBody Map<String,String> b){
 String phone=normPhone(b.get("phone"));
-if(phone==null||phone.isBlank())return err("Weka namba ya simu");
-if(b.get("password")==null||b.get("password").isBlank())return err("Weka password");
+if(trim(b.get("familyName")).length()<3)return err("Weka jina la kikao, herufi 3 au zaidi");
+if(blank(b.get("type")))return err("Chagua aina ya kikao");
+int people;
+try{people=Integer.parseInt(trim(b.get("people")));}catch(Exception e){return err("Weka idadi ya watu");}
+if(people<1||people>500)return err("Idadi ya watu iwe kati ya 1 na 500");
+if(trim(b.get("name")).length()<3)return err("Weka jina lako kamili");
+if(!validPhone(phone))return err("Namba ya simu si sahihi, mfano 0712345678");
+if(b.get("password")==null||b.get("password").length()<4)return err("Password iwe 4 au zaidi");
 if(members.findByPhone(phone)!=null)return err("Namba hii imeshatumika");
-Family f=new Family();f.setName(b.get("familyName"));f.setType(b.get("type"));
-try{f.setPeople(Integer.parseInt(b.get("people")));}catch(Exception e){f.setPeople(1);}
+Family f=new Family();f.setName(trim(b.get("familyName")));f.setType(trim(b.get("type")));
+f.setPeople(people);
 f.setPaidUntil(LocalDate.now().plusDays(14));f.setSuspended(false);families.save(f);
-Member m=new Member();m.setFamilyId(f.getId());m.setName(b.get("name"));
+Member m=new Member();m.setFamilyId(f.getId());m.setName(trim(b.get("name")));
 m.setPhone(phone);m.setPassword(b.get("password"));m.setRole("CHAIRMAN");
 members.save(m);msg(f.getId(),"Karibu "+f.getName()+", kikao kimesajiliwa.");
 return session(m);}
@@ -112,25 +136,30 @@ Family f=new Family();f.setId(0L);f.setName("Owner Dashboard");
 f.setType("OWNER");f.setPeople(0);
 Map<String,Object> r=new HashMap<>();
 r.put("token","OWNER:"+OWNER_PASSWORD);r.put("member",o);r.put("family",f);return r;}
+if(!validPhone(normPhone(b.get("phone"))))return err("Namba ya simu si sahihi, mfano 0712345678");
+if(blank(b.get("password")))return err("Weka password");
 Member m=members.findByPhone(normPhone(b.get("phone")));
 if(m==null||!m.getPassword().equals(b.get("password")))return err("Simu au password si sahihi");
+if(locked(m)){
 Family f=families.findById(m.getFamilyId()).orElse(null);
-if(f!=null&&f.getPaidUntil()!=null&&f.getPaidUntil().isBefore(LocalDate.now())){
 Map<String,Object> r=new HashMap<>();r.put("locked",true);
-r.put("message","Muda wenu umeisha. Lipeni Tsh "+((f.getPeople()==null?1:f.getPeople())*1000)+" kuendelea.");
+r.put("message","Muda wenu umeisha. Lipeni Tsh "+((f==null||f.getPeople()==null?1:f.getPeople())*1000)+" kuendelea.");
 return r;}
 return session(m);}
 
 @PostMapping("/forgot-password")
 public Object forgot(@RequestBody Map<String,String> b){
+if(!validPhone(normPhone(b.get("phone"))))return err("Namba ya simu si sahihi, mfano 0712345678");
 Member m=members.findByPhone(normPhone(b.get("phone")));
 if(m==null)return err("Namba hii haipo kwenye mfumo");
+if(locked(m))return lockErr(m);
 msg(m.getFamilyId(),"🔑 "+m.getName()+" ("+m.getPhone()+") amesahau password, mwenyekiti amuwekee mpya kwenye Wanachama > Edit.");
 return Map.of("message","Ombi limetumwa kwa mwenyekiti wenu, atakupa password mpya");}
 
 @GetMapping("/my-data")
 public Object myData(@RequestHeader("Authorization") String h){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 Map<String,Object> r=new HashMap<>();
 r.put("members",members.findByFamilyId(me.getFamilyId()));
 r.put("meetings",meetings.findByFamilyId(me.getFamilyId()));
@@ -141,27 +170,48 @@ Collections.reverse(ms);r.put("messages",ms);return r;}
 @PostMapping("/members")
 public Object addMember(@RequestHeader("Authorization") String h,@RequestBody Map<String,String> b){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
+Family f=families.findById(me.getFamilyId()).orElse(null);
+if(f==null)return err("Kikao hakipo");
+int limit=f.getPeople()==null?0:f.getPeople();
+int count=members.findByFamilyId(me.getFamilyId()).size();
+if(limit>0&&count>=limit)
+return err("Wanachama wamejaa "+count+"/"+limit+". Huwezi kuongeza mwingine mpaka uongeze idadi ya malipo.");
+if(trim(b.get("name")).length()<3)return err("Weka jina kamili la mwanachama");
 String phone=normPhone(b.get("phone"));
+if(!validPhone(phone))return err("Namba ya simu si sahihi, mfano 0712345678");
+if(b.get("password")==null||b.get("password").length()<4)return err("Password yake iwe 4 au zaidi");
 if(members.findByPhone(phone)!=null)return err("Namba hii imeshatumika");
-Member m=new Member();m.setFamilyId(me.getFamilyId());m.setName(b.get("name"));
+Member m=new Member();m.setFamilyId(me.getFamilyId());m.setName(trim(b.get("name")));
 m.setPhone(phone);m.setPassword(b.get("password"));m.setRole("MEMBER");
 members.save(m);return Map.of("message","Mwanachama ameongezwa");}
 
 @PutMapping("/members/{id}")
 public Object editMember(@RequestHeader("Authorization") String h,@PathVariable Long id,@RequestBody Map<String,String> b){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 Member m=members.findById(id).orElse(null);
 if(m==null||!m.getFamilyId().equals(me.getFamilyId()))return err("Mwanachama hayupo");
-if(b.get("name")!=null&&!b.get("name").isBlank())m.setName(b.get("name"));
-if(b.get("phone")!=null&&!b.get("phone").isBlank())m.setPhone(normPhone(b.get("phone")));
-if(b.get("password")!=null&&!b.get("password").isBlank())m.setPassword(b.get("password"));
+if(!blank(b.get("name"))){
+if(trim(b.get("name")).length()<3)return err("Jina liwe herufi 3 au zaidi");
+m.setName(trim(b.get("name")));}
+if(!blank(b.get("phone"))){
+String phone=normPhone(b.get("phone"));
+if(!validPhone(phone))return err("Namba ya simu si sahihi, mfano 0712345678");
+Member other=members.findByPhone(phone);
+if(other!=null&&!other.getId().equals(id))return err("Namba hii imeshatumika kwa mwanachama mwingine");
+m.setPhone(phone);}
+if(!blank(b.get("password"))){
+if(b.get("password").length()<4)return err("Password iwe 4 au zaidi");
+m.setPassword(b.get("password"));}
 members.save(m);return Map.of("message","Mwanachama amerekebishwa");}
 
 @DeleteMapping("/members/{id}")
 public Object delMember(@RequestHeader("Authorization") String h,@PathVariable Long id){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 if(me.getId().equals(id))return err("Huwezi kujifuta mwenyewe");
 Member m=members.findById(id).orElse(null);
@@ -173,9 +223,16 @@ members.delete(m);return Map.of("message","Mwanachama na record zake zimefutwa")
 @PostMapping("/meetings")
 public Object addMeeting(@RequestHeader("Authorization") String h,@RequestBody Map<String,String> b){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
-Meeting mt=new Meeting();mt.setFamilyId(me.getFamilyId());mt.setTitle(b.get("title"));
-mt.setDate(b.get("date"));mt.setPlace(b.get("place"));mt.setMinutes(b.get("minutes"));
+if(trim(b.get("title")).length()<3)return err("Weka kichwa cha kikao");
+if(blank(b.get("date")))return err("Chagua tarehe ya kikao");
+try{if(LocalDate.parse(trim(b.get("date"))).isBefore(LocalDate.now()))
+return err("Tarehe ya kikao isiwe iliyopita");}
+catch(Exception e){return err("Tarehe si sahihi");}
+if(trim(b.get("place")).length()<2)return err("Weka mahali pa kikao");
+Meeting mt=new Meeting();mt.setFamilyId(me.getFamilyId());mt.setTitle(trim(b.get("title")));
+mt.setDate(trim(b.get("date")));mt.setPlace(trim(b.get("place")));mt.setMinutes(trim(b.get("minutes")));
 meetings.save(mt);
 msg(me.getFamilyId(),"Kikao: "+mt.getTitle()+" tarehe "+mt.getDate()+" mahali "+mt.getPlace());
 return Map.of("message","Kikao kimeongezwa");}
@@ -183,18 +240,26 @@ return Map.of("message","Kikao kimeongezwa");}
 @PutMapping("/meetings/{id}")
 public Object editMeeting(@RequestHeader("Authorization") String h,@PathVariable Long id,@RequestBody Map<String,String> b){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 Meeting mt=meetings.findById(id).orElse(null);
 if(mt==null||!mt.getFamilyId().equals(me.getFamilyId()))return err("Kikao hakipo");
-if(b.get("title")!=null)mt.setTitle(b.get("title"));
-if(b.get("date")!=null)mt.setDate(b.get("date"));
-if(b.get("place")!=null)mt.setPlace(b.get("place"));
-if(b.get("minutes")!=null)mt.setMinutes(b.get("minutes"));
+if(b.get("title")!=null){
+if(trim(b.get("title")).length()<3)return err("Kichwa kiwe herufi 3 au zaidi");
+mt.setTitle(trim(b.get("title")));}
+if(b.get("date")!=null){
+try{LocalDate.parse(trim(b.get("date")));}catch(Exception e){return err("Tarehe si sahihi, mfano 2026-12-30");}
+mt.setDate(trim(b.get("date")));}
+if(b.get("place")!=null){
+if(trim(b.get("place")).length()<2)return err("Weka mahali pa kikao");
+mt.setPlace(trim(b.get("place")));}
+if(b.get("minutes")!=null)mt.setMinutes(trim(b.get("minutes")));
 meetings.save(mt);return Map.of("message","Kikao kimerekebishwa");}
 
 @DeleteMapping("/meetings/{id}")
 public Object delMeeting(@RequestHeader("Authorization") String h,@PathVariable Long id){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 Meeting mt=meetings.findById(id).orElse(null);
 if(mt==null||!mt.getFamilyId().equals(me.getFamilyId()))return err("Kikao hakipo");
@@ -203,31 +268,52 @@ meetings.delete(mt);return Map.of("message","Kikao kimefutwa");}
 @PostMapping("/contributions")
 public Object addContrib(@RequestHeader("Authorization") String h,@RequestBody Map<String,Object> b){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
-Long memberId=Long.parseLong(String.valueOf(b.get("memberId")));
-String month=String.valueOf(b.get("month"));
+Long memberId,amount,paid;
+try{memberId=Long.parseLong(String.valueOf(b.get("memberId")));
+amount=Long.parseLong(String.valueOf(b.get("amount")));
+paid=b.get("paid")==null?0L:Long.parseLong(String.valueOf(b.get("paid")));}
+catch(Exception e){return err("Kiasi si sahihi");}
+Member target=members.findById(memberId).orElse(null);
+if(target==null||!target.getFamilyId().equals(me.getFamilyId()))return err("Mwanachama hayupo kwenye kikao chenu");
+String month=trim(String.valueOf(b.get("month")==null?"":b.get("month")));
 String name=b.get("name")==null||String.valueOf(b.get("name")).isBlank()?"Mchango":String.valueOf(b.get("name")).trim();
+if(name.length()<2)return err("Weka jina la mchango");
+if(month.length()<3)return err("Weka mwezi, mfano Januari 2026");
+if(amount<=0)return err("Kiasi anatakiwa kulipa kiwe zaidi ya 0");
+if(paid<0)return err("Kiasi alicholipa kisiwe chini ya 0");
+if(paid>amount)return err("Amelipa zaidi ya anatakiwa. Angalia kiasi.");
 Contribution c=contribs.findByFamilyIdAndMemberIdAndMonthAndName(me.getFamilyId(),memberId,month,name);
 if(c==null){c=new Contribution();c.setFamilyId(me.getFamilyId());c.setMemberId(memberId);c.setMonth(month);c.setName(name);}
-c.setAmount(Long.parseLong(String.valueOf(b.get("amount"))));
-c.setPaid(Long.parseLong(String.valueOf(b.get("paid"))));
+c.setAmount(amount);c.setPaid(paid);
 contribs.save(c);return Map.of("message","Mchango umehifadhiwa");}
 
 @PutMapping("/contributions/{id}")
 public Object editContrib(@RequestHeader("Authorization") String h,@PathVariable Long id,@RequestBody Map<String,Object> b){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 Contribution c=contribs.findById(id).orElse(null);
 if(c==null||!c.getFamilyId().equals(me.getFamilyId()))return err("Mchango haupo");
-if(b.get("name")!=null)c.setName(String.valueOf(b.get("name")));
-c.setMonth(String.valueOf(b.get("month")));
-c.setAmount(Long.parseLong(String.valueOf(b.get("amount"))));
-c.setPaid(Long.parseLong(String.valueOf(b.get("paid"))));
+Long amount,paid;
+try{amount=Long.parseLong(String.valueOf(b.get("amount")));
+paid=Long.parseLong(String.valueOf(b.get("paid")));}
+catch(Exception e){return err("Kiasi si sahihi");}
+String name=b.get("name")==null?c.getName():String.valueOf(b.get("name")).trim();
+String month=trim(String.valueOf(b.get("month")==null?"":b.get("month")));
+if(name==null||name.length()<2)return err("Weka jina la mchango");
+if(month.length()<3)return err("Weka mwezi sahihi");
+if(amount<=0)return err("Kiasi anatakiwa kulipa kiwe zaidi ya 0");
+if(paid<0)return err("Kiasi alicholipa kisiwe chini ya 0");
+if(paid>amount)return err("Amelipa zaidi ya anatakiwa. Angalia kiasi.");
+c.setName(name);c.setMonth(month);c.setAmount(amount);c.setPaid(paid);
 contribs.save(c);return Map.of("message","Mchango umerekebishwa");}
 
 @DeleteMapping("/contributions/{id}")
 public Object delContrib(@RequestHeader("Authorization") String h,@PathVariable Long id){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 Contribution c=contribs.findById(id).orElse(null);
 if(c==null||!c.getFamilyId().equals(me.getFamilyId()))return err("Mchango haupo");
@@ -236,6 +322,7 @@ contribs.delete(c);return Map.of("message","Mchango umefutwa");}
 @PostMapping("/messages/meeting/{id}")
 public Object sendMeeting(@RequestHeader("Authorization") String h,@PathVariable Long id){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 Meeting mt=meetings.findById(id).orElse(null);
 if(mt==null||!mt.getFamilyId().equals(me.getFamilyId()))return err("Kikao hakipo");
@@ -245,6 +332,7 @@ return Map.of("message","Ujumbe umetumwa");}
 @PostMapping("/messages/debt/{id}")
 public Object sendDebt(@RequestHeader("Authorization") String h,@PathVariable Long id){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 Contribution c=contribs.findById(id).orElse(null);
 if(c==null||!c.getFamilyId().equals(me.getFamilyId()))return err("Mchango haupo");
@@ -255,6 +343,7 @@ return Map.of("message","Ujumbe umetumwa");}
 @PostMapping("/messages/debts/all")
 public Object sendAllDebts(@RequestHeader("Authorization") String h){
 Member me=auth(h);if(me==null)return err("Ingia kwanza");
+if(locked(me))return lockErr(me);
 if(!boss(me))return err("Huna ruhusa");
 StringBuilder s=new StringBuilder("Madeni: ");
 for(Contribution c:contribs.findByFamilyId(me.getFamilyId())){
