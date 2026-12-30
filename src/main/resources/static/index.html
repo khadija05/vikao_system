@@ -302,6 +302,21 @@ let r=await send(btn,'/contributions/'+id,'DELETE');if(r){alert(r.message);load(
 async function sendMeeting(id,btn){let r=await send(btn,'/messages/meeting/'+id,'POST',{});if(r){alert(r.message);load()}}
 async function sendDebt(id,btn){let r=await send(btn,'/messages/debt/'+id,'POST',{});if(r){alert(r.message);load()}}
 async function sendAllDebts(btn){let r=await send(btn,'/messages/debts/all','POST',{});if(r){alert(r.message);load()}}
+const DICT={
+en:{'Ingia':'Login','Ingia Sasa':'Login Now','Sajili Kikao':'Register a Group','Siku 14 Bure':'14 Days Free','Siku 14 za kwanza BURE':'First 14 days FREE','Nimesahau password':'Forgot password','Rudi Page ya Mbele':'Back to Home','Huna akaunti?':'No account?','Sajili kikao':'Register a group','Sajili Kikao Chako':'Register Your Group','Jina la kikao / kikundi':'Group name','Chagua Aina ya Kikao':'Choose Group Type','Familia':'Family','Ukoo':'Clan','Marafiki':'Friends','Chama':'Association','Kazini':'Work','Dini':'Religion','Shule':'School','Nyingine':'Other','Idadi ya watu wenu':'Number of members','Weka idadi ya watu':'Enter number of members','Jina lako':'Your name','Namba ya simu mfano 0712345678':'Phone number e.g. 0712345678','Anza Siku 14 Bure':'Start 14 Days Free','Una akaunti?':'Have an account?','Simamia Kikundi Chako Kama Kampuni Kubwa':'Manage Your Group Like a Big Company','Lengo Letu':'Our Mission','HUDUMA ZETU':'OUR SERVICES','Tunachokupa':'What We Offer','Vikao':'Meetings','Michango':'Contributions','Wanachama':'Members','Ujumbe':'Messages','BEI ZETU':'OUR PRICING','Package Zetu':'Our Packages','KIKUNDI KIDOGO':'SMALL GROUP','KIKUNDI CHA KATI':'MEDIUM GROUP','KIKUNDI KIKUBWA':'LARGE GROUP','JARIBIO BURE':'FREE TRIAL','kwa mwanachama / mwezi':'per member / month','Chagua Hii':'Choose This','Anza Bure':'Start Free','Nchi':'Countries','Lugha':'Languages','Siku Bure':'Free Days','Maswali Yanayoulizwa Sana':'Frequently Asked Questions','Nyumbani':'Home','Chagua Huduma':'Choose a Service','Toka':'Logout','Ongeza Kikao':'Add Meeting','Ongeza Mwanachama':'Add Member','Andika Mchango':'Record Contribution','Hifadhi Mchango':'Save Contribution','Ujumbe Muhimu':'Important Messages','Hakuna ujumbe':'No messages','Hakuna kikao':'No meetings','Hakuna mchango':'No contributions','Karibu':'Welcome','Imelipwa mpaka':'Paid until','Deni Lako':'Your Debt','Watu':'Members','mwezi':'month','Kiwango cha chini watu 10':'Minimum 10 members'},
+fr:{'Ingia':'Se connecter','Sajili Kikao':'Créer un groupe','Vikao':'Réunions','Michango':'Cotisations','Wanachama':'Membres','Ujumbe':'Messages','Nyumbani':'Accueil','Toka':'Se déconnecter','Watu':'Membres','mwezi':'mois','Lengo Letu':'Notre mission','Package Zetu':'Nos forfaits','Chagua Hii':'Choisir','Anza Bure':'Commencer gratuitement','Nchi':'Pays','Lugha':'Langues','Siku Bure':'Jours gratuits'},
+pt:{'Ingia':'Entrar','Sajili Kikao':'Registar grupo','Vikao':'Reuniões','Michango':'Contribuições','Wanachama':'Membros','Ujumbe':'Mensagens','Nyumbani':'Início','Toka':'Sair','Watu':'Membros','mwezi':'mês','Lengo Letu':'A nossa missão','Package Zetu':'Os nossos pacotes','Chagua Hii':'Escolher este','Anza Bure':'Começar grátis','Nchi':'Países','Lugha':'Línguas','Siku Bure':'Dias grátis'},
+rw:{'Ingia':'Injira','Sajili Kikao':'Iyandikishe itsinda','Vikao':'Inama','Michango':'Imisanzu','Wanachama':'Abanyamuryango','Ujumbe':'Ubutumwa','Nyumbani':'Ahabanza','Toka':'Sohoka','Watu':'Abanyamuryango','mwezi':'ukwezi','Lengo Letu':'Intego yacu','Package Zetu':'Amapaki yacu','Chagua Hii':'Hitamo iyi','Anza Bure':'Tangira ubuntu','Nchi':'Ibihugu','Lugha':'Indimi','Siku Bure':'Iminsi ubuntu'}};
+function translateText(s){let d=DICT[lang];if(!d)return s;
+Object.keys(d).sort((a,b)=>b.length-a.length).forEach(k=>{s=s.split(k).join(d[k])});return s}
+let translating=false;
+function translatePage(){if(translating||lang=='sw')return;translating=true;
+let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
+while(w.nextNode())nodes.push(w.currentNode);
+nodes.forEach(n=>{if(n.parentElement&&n.parentElement.tagName!='SCRIPT'&&n.parentElement.tagName!='SELECT'&&n.parentElement.tagName!='OPTION'){let t=translateText(n.nodeValue);if(t!=n.nodeValue)n.nodeValue=t}});
+document.querySelectorAll('input[placeholder]').forEach(i=>{let t=translateText(i.placeholder);if(t!=i.placeholder)i.placeholder=t});
+translating=false}
+new MutationObserver(()=>translatePage()).observe(document.body,{childList:true,subtree:true});
 let bar=document.createElement('div');
 bar.style.cssText='background:#012970;padding:8px;display:flex;gap:5px;justify-content:flex-end';
 bar.innerHTML='<select id="countrySel" style="width:48%;max-width:180px;padding:9px;margin:0;border-radius:10px">'
@@ -312,7 +327,7 @@ document.body.prepend(bar);
 $('countrySel').onchange=e=>{localStorage.setItem('country',e.target.value);
 localStorage.setItem('lang',COUNTRIES[e.target.value].lang);location.reload()};
 $('langSel').onchange=e=>{localStorage.setItem('lang',e.target.value);location.reload()};
-auth='landing';landing();
+auth='landing';landing();translatePage();
 if('serviceWorker' in navigator){
 window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));
 }
