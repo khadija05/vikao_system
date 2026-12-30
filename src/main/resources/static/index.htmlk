@@ -1,9 +1,14 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vikao vya Familia</title>
+<title>KikaoHub - Vikao, Michango na Madeni ya Kikundi Chako</title>
+<meta name="description" content="Simamia vikao, michango, madeni na ujumbe wa kikundi chako sehemu moja. Familia, ukoo, chama, marafiki na kazini. Siku 14 bure.">
+<meta name="keywords" content="kikao, vikao, michango, madeni, chama, ukoo, familia, wanachama, Tanzania, Kenya, Uganda">
+<meta property="og:title" content="KikaoHub">
+<meta property="og:description" content="Vikao, michango na madeni ya kikundi chako sehemu moja. Siku 14 bure.">
+<meta property="og:type" content="website">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;margin:0;padding-bottom:85px;color:#172033}
-.hero{background:linear-gradient(135deg,#052e22,#0f766e,#22c55e);color:#fff;padding:45px 20px 70px;text-align:center;border-radius:0 0 38px 38px}
+.hero{background:linear-gradient(135deg,#052e22,#0f766e,#22c55e);color:#fff;padding:55px 20px 70px;text-align:center;border-radius:0 0 38px 38px}
 .hero .logo{font-size:65px}.hero h1{font-size:38px;margin:8px 0}.hero p{font-size:18px;opacity:.92;line-height:1.5}
 .wrap{max-width:850px;margin:-42px auto 0;padding:0 13px}
 .card{background:#fff;padding:22px;border-radius:26px;box-shadow:0 12px 35px #0002;margin-bottom:15px}
@@ -36,13 +41,14 @@ button:disabled{opacity:.5}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
 let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
+const PAY_NUMBER='0778709707',PAY_NAME='WEKA JINA LAKO HAPA';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cleanPhone(p){return String(p||'').replace(/[\s-]/g,'')}
 function validPhone(p){return /^(0[67]\d{8}|255[67]\d{8}|\+255[67]\d{8})$/.test(cleanPhone(p))}
 function samePhone(a,b){let x=cleanPhone(a).replace(/^\+?\d{3}/,'0'),y=cleanPhone(b).replace(/^\+?\d{3}/,'0');return x==y}
-function limit(){return +(user&&user.family&&user.family.people)||0}
-function full(){return limit()>0&&data.members.length>=limit()}
+function limit(){return Math.max(10,+(user&&user.family&&user.family.people)||0)}
+function full(){return data.members.length>=limit()}
 async function api(url,method='GET',body){
 try{let r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(user?user.token:'')},
 body:body?JSON.stringify(body):null});
@@ -57,10 +63,10 @@ if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerText=btn.datase
 if(r.error){alert(r.error);return null}
 return r}
 function goRegister(){auth='register';landing();setTimeout(()=>{let f=$('familyName');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}},100)}
-function calc(){let n=+$('people').value||0;$('total').innerHTML='Watu '+n+' × Tsh 1,000<b>Tsh '+(n*1000).toLocaleString()+' / mwezi</b>Siku 14 za kwanza BURE'}
+function calc(){let n=+$('people').value||0;let b=Math.max(10,n);$('total').innerHTML='Watu '+n+(n<10?' (kiwango cha chini watu 10)':'')+' × Tsh 1,000<b>Tsh '+(b*1000).toLocaleString()+' / mwezi</b>Siku 14 za kwanza BURE'}
 function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTML=`
-<div class="hero"><div class="logo">🏠</div><h1>Vikao vya Familia</h1>
-<p>Simamia vikao, michango, madeni na ujumbe wa familia yako sehemu moja, kwa urahisi kabisa.</p>
+<div class="hero"><div class="logo">🤝</div><h1>KikaoHub</h1>
+<p>Vikao, michango na madeni ya kikundi chako sehemu moja. Familia, ukoo, chama, marafiki au kazini.</p>
 <button class="white" onclick="auth='login';landing()">🔐 Ingia</button>
 <button class="green" onclick="goRegister()">✨ Sajili Kikao - Siku 14 Bure</button></div>
 <div class="wrap">
@@ -71,12 +77,12 @@ ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
 <p style="text-align:center">Huna akaunti? <a href="#" onclick="goRegister();return false">Sajili kikao</a></p></div>`:''}
 ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
-<input id="familyName" placeholder="Jina la kikao / familia">
+<input id="familyName" placeholder="Jina la kikao / kikundi">
 <select id="type"><option value="">-- Chagua Aina ya Kikao --</option>
 <option>Familia</option><option>Ukoo</option><option>Marafiki</option><option>Chama</option>
 <option>Kazini</option><option>Dini</option><option>Shule</option><option>Nyingine</option></select>
 <input id="people" type="number" min="1" max="500" placeholder="Idadi ya watu wenu" oninput="calc()">
-<div class="total" id="total">Weka idadi ya watu<b>Tsh 0 / mwezi</b>Siku 14 za kwanza BURE</div>
+<div class="total" id="total">Weka idadi ya watu<b>Tsh 10,000 / mwezi</b>Kiwango cha chini watu 10<br>Siku 14 za kwanza BURE</div>
 <input id="name" placeholder="Jina lako">
 <input id="phone" inputmode="tel" placeholder="Namba ya simu mfano 0712345678"><input id="password" type="password" placeholder="Password">
 <button class="green" onclick="register(this)">Sajili - Anza Siku 14 Bure</button>
@@ -89,16 +95,16 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <div class="feature"><span>💬</span><b>Ujumbe</b><p>Kila mwanachama aone taarifa</p></div>
 </div></div>
 <div class="card"><h2 style="text-align:center">📦 Package Zetu</h2><div class="features">
-<div class="feature"><span>🌱</span><b>Familia Ndogo</b><p>Wanachama 1 - 10</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
+<div class="feature"><span>🌱</span><b>Kikundi Kidogo</b><p>Wanachama 1 - 10</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
 <p>✅ Vikao<br>✅ Michango<br>✅ Ujumbe</p><button onclick="goRegister()">Chagua Hii</button></div>
-<div class="feature" style="background:#dcfce7;border:3px solid #16a34a"><span>⭐</span><b>Familia ya Kati</b><p>Wanachama 11 - 30</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
+<div class="feature" style="background:#dcfce7;border:3px solid #16a34a"><span>⭐</span><b>Kikundi cha Kati</b><p>Wanachama 11 - 30</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
 <p>✅ Vikao<br>✅ Michango na Madeni<br>✅ WhatsApp kwa Wanachama</p><button class="green" onclick="goRegister()">Chagua Hii</button></div>
-<div class="feature"><span>👑</span><b>Familia Kubwa</b><p>Wanachama 31 na zaidi</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
+<div class="feature"><span>👑</span><b>Kikundi Kikubwa</b><p>Wanachama 31 na zaidi</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
 <p>✅ Huduma Zote<br>✅ Wanachama Wengi<br>✅ Ripoti za Michango</p><button onclick="goRegister()">Chagua Hii</button></div>
-<div class="feature" style="background:#fff7ed"><span>🎁</span><b>Jaribio Bure</b><p>Kwa familia mpya</p><h3>BURE</h3><p>Siku 14 za kwanza</p>
+<div class="feature" style="background:#fff7ed"><span>🎁</span><b>Jaribio Bure</b><p>Kwa kikundi kipya</p><h3>BURE</h3><p>Siku 14 za kwanza</p>
 <p>✅ Huduma Zote<br>✅ Hakuna Malipo<br>✅ Anza Mara Moja</p><button onclick="goRegister()">Anza Bure</button></div>
 </div></div>
-<div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Siku 14 za kwanza ni <b>BURE</b></p>
+<div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Kiwango cha chini watu 10<br>Siku 14 za kwanza ni <b>BURE</b></p>
 <button onclick="goRegister()">Anza Sasa Bure</button></div>
 </div>`;translatePage()}
 async function register(btn){
@@ -110,16 +116,16 @@ if($('name').value.trim().length<3)return alert('Weka jina lako kamili');
 if(!validPhone($('phone').value))return alert('Namba ya simu si sahihi kwa nchi uliyochagua');
 if($('password').value.length<4)return alert('Password iwe 4 au zaidi');
 let r=await send(btn,'/register-family','POST',{familyName:$('familyName').value.trim(),type:$('type').value,people,name:$('name').value.trim(),phone:cleanPhone($('phone').value),password:$('password').value,country,lang});
-if(!r)return;alert('Umesajiliwa vizuri. Unaweza kuongeza wanachama '+people+' tu.');user=r;load()}
+if(!r)return;alert('Umesajiliwa vizuri. Unaweza kuongeza wanachama '+Math.max(10,people)+' tu.');user=r;load()}
 async function login(btn){
 if(!validPhone($('phone').value))return alert('Namba ya simu si sahihi kwa nchi uliyochagua');
 if(!$('password').value)return alert('Weka password');
 let r=await send(btn,'/login','POST',{phone:cleanPhone($('phone').value),password:$('password').value,country});
 if(!r)return;
-if(r.locked)return $('root').innerHTML='<div class="wrap" style="margin-top:30px"><div class="card"><h1>🔒 Mfumo Umefungwa</h1><p>'+esc(r.message)+'</p><button onclick="auth=\'landing\';landing()">Rudi Mbele</button></div></div>';
+if(r.locked)return $('root').innerHTML='<div class="wrap" style="margin-top:30px"><div class="card" style="text-align:center"><h1>🔒 Mfumo Umefungwa</h1><p>'+esc(r.message)+'</p><div class="total">Lipa kwa Zantel / Mixx by Yas<b>'+PAY_NUMBER+'</b>'+PAY_NAME+'<br><small>Ukiwa nchi nyingine, tuma kwenda Tanzania +255778709707</small></div><p>Ukishalipa, tuma screenshot hapa chini tufungue akaunti yako.</p><a class="wa" target="_blank" href="https://wa.me/255778709707?text='+encodeURIComponent('Habari, nimelipa KikaoHub. Namba yangu ni '+cleanPhone($('phone').value)+', hii hapa screenshot.')+'">🟢 Tuma Screenshot WhatsApp</a><button class="ghost" onclick="auth=\'landing\';landing()">Rudi Mbele</button></div></div>';
 if(r.member.role=='OWNER')return location.href='/owner.html';
 user=r;
-if(r.family&&r.family.country&&r.family.country!=country){localStorage.setItem('country',r.family.country);country=r.family.country}
+if(r.family&&r.family.country){localStorage.setItem('country',r.family.country);country=r.family.country}
 if(r.family&&r.family.language){localStorage.setItem('lang',r.family.language);lang=r.family.language}
 load()}
 async function forgot(btn){
@@ -149,7 +155,7 @@ Object.keys(groups).forEach(name=>{
 text+='\n\n*'+name.toUpperCase()+'*';
 groups[name].forEach((c,i)=>{paid+=c.paid;debt+=c.amount-c.paid;
 text+='\n'+(i+1)+'. '+mName(c.memberId)+' - '+c.month+'\nAmelipa '+c.paid.toLocaleString()+'/'+c.amount.toLocaleString()+' Deni '+(c.amount-c.paid).toLocaleString()})});
-return text+'\n\nJumla imekusanywa: '+paid.toLocaleString()+'\nJumla ya deni: '+debt.toLocaleString()}
+return text+'\n\nJumla imekusanywa: '+paid.toLocaleString()+'\nJumla ya deni: '+debt.toLocaleString()+'\n\nKikaoHub'}
 async function pdfReport(){
 try{
 const {jsPDF}=window.jspdf;let doc=new jsPDF();let y=15;
@@ -180,7 +186,9 @@ if(y>265){doc.addPage();y=15}
 doc.setFontSize(14);doc.setFont(undefined,'bold');
 doc.text('JUMLA YOTE',14,y);y+=8;doc.setFontSize(13);
 doc.text('Imekusanywa: '+grandPaid.toLocaleString(),14,y);y+=8;
-doc.text('Deni lote: '+grandDebt.toLocaleString(),14,y);
+doc.text('Deni lote: '+grandDebt.toLocaleString(),14,y);y+=10;
+doc.setFontSize(11);doc.setFont(undefined,'normal');
+doc.text('KikaoHub',14,y);
 let blob=doc.output('blob');
 let file=new File([blob],'report-michango.pdf',{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -190,11 +198,11 @@ await navigator.share({files:[file],title:'Report ya Michango',text:reportText()
 function show(){window.scrollTo(0,0);nav();
 let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0),paid=data.contributions.reduce((s,c)=>s+c.paid,0);
 let myDebt=data.contributions.filter(c=>c.memberId==user.member.id).reduce((s,c)=>s+c.amount-c.paid,0);
-let top=`<div class="hero" style="padding:30px 20px 60px;text-align:left"><h1 style="font-size:29px">${esc(user.family.name)}</h1>
-<p>${esc(user.family.type||'')} - Watu ${limit()||data.members.length}<br>Karibu ${esc(user.member.name)} - Imelipwa mpaka ${esc(user.family.paidUntil)}</p></div>
+let top=`<div class="hero" style="padding:55px 20px 60px;text-align:left"><h1 style="font-size:29px">${esc(user.family.name)}</h1>
+<p>${esc(user.family.type||'')} - Watu ${limit()}<br>Karibu ${esc(user.member.name)} - Imelipwa mpaka ${esc(user.family.paidUntil)}</p></div>
 <div class="wrap"><div class="card"><div class="grid">
-<div class="stat">👥 Wanachama<b>${data.members.length} / ${limit()||data.members.length}</b></div>
-<div class="stat">💵 Kulipa Mfumo/Mwezi<b>Tsh ${((limit()||data.members.length)*1000).toLocaleString()}</b></div>
+<div class="stat">👥 Wanachama<b>${data.members.length} / ${limit()}</b></div>
+<div class="stat">💵 Kulipa Mfumo/Mwezi<b>Tsh ${(limit()*1000).toLocaleString()}</b></div>
 <div class="stat">🔴 Deni Lako<b class="debt">${myDebt.toLocaleString()}</b></div></div>`;
 let end='</div></div>';
 if(page=='home')$('root').innerHTML=top+`<h3>Chagua Huduma</h3><div class="menu">
@@ -202,6 +210,8 @@ if(page=='home')$('root').innerHTML=top+`<h3>Chagua Huduma</h3><div class="menu"
 <button onclick="page='members';show()">👥<br>Wanachama</button><button onclick="page='messages';show()">💬<br>Ujumbe</button></div>
 <button class="pdfBtn" onclick="pdfReport()">📄 Tengeneza Report PDF - Tuma WhatsApp</button>
 <button class="waBtn" onclick="waGroup(reportText())">🟢 Tuma Report Group la WhatsApp</button>
+<div class="total">💳 Kulipia Mfumo: Zantel / Mixx by Yas<b>${PAY_NUMBER}</b>${PAY_NAME}</div>
+<a class="wa" target="_blank" href="https://wa.me/255778709707?text=${encodeURIComponent('Habari, nimelipa KikaoHub kwa kikao '+user.family.name+', hii hapa screenshot.')}">🟢 Tuma Screenshot ya Malipo</a>
 <h3>Ujumbe wa Mwisho</h3>${data.messages.slice(0,3).map(m=>`<div class="item">💬 ${esc(m.text)}</div>`).join('')||'Hakuna ujumbe'}
 <button class="red" onclick="localStorage.removeItem('user');location.reload()">Toka</button>`+end;
 if(page=='meetings')$('root').innerHTML=top+`<h3>📅 Vikao</h3>
@@ -331,14 +341,14 @@ if(!COUNTRIES[country])country='TZ';
 let lang=localStorage.getItem('lang')||COUNTRIES[country].lang;
 function C(){return COUNTRIES[country]}
 validPhone=function(p){return C().phone.test(cleanPhone(p))};
-calc=function(){let n=+$('people').value||0;
-$('total').innerHTML=tr('Watu')+' '+n+' × '+C().cur+' '+C().price.toLocaleString()+
-'<b>'+C().cur+' '+(n*C().price).toLocaleString()+' / '+tr('mwezi')+'</b>'+tr('Siku 14 za kwanza BURE')};
+calc=function(){let n=+$('people').value||0;let b=Math.max(10,n);
+$('total').innerHTML=tr('Watu')+' '+n+(n<10?' ('+tr('kiwango cha chini watu 10')+')':'')+' × '+C().cur+' '+C().price.toLocaleString()+
+'<b>'+C().cur+' '+(b*C().price).toLocaleString()+' / '+tr('mwezi')+'</b>'+tr('Siku 14 za kwanza BURE')};
 const DICT={
-en:{'Vikao vya Familia':'Family Meetings','Simamia vikao, michango, madeni na ujumbe wa familia yako sehemu moja, kwa urahisi kabisa.':'Manage your family meetings, contributions, debts and messages in one place, easily.','Ingia':'Login','Ingia Sasa':'Login Now','Sajili Kikao':'Register a Group','Siku 14 Bure':'14 Days Free','Nimesahau password':'Forgot password','Rudi Page ya Mbele':'Back to Home','Huna akaunti?':'No account?','Sajili kikao':'Register a group','Sajili Kikao Chako':'Register Your Group','Jina la kikao / familia':'Group / family name','Chagua Aina ya Kikao':'Choose Group Type','Familia':'Family','Ukoo':'Clan','Marafiki':'Friends','Chama':'Association','Kazini':'Work','Dini':'Religion','Shule':'School','Nyingine':'Other','Idadi ya watu wenu':'Number of members','Weka idadi ya watu':'Enter number of members','Jina lako':'Your name','Namba ya simu mfano 0712345678':'Phone number e.g. 0712345678','Namba ya simu':'Phone number','Anza Siku 14 Bure':'Start 14 Days Free','Una akaunti?':'Have an account?','Huduma Zetu':'Our Services','Vikao':'Meetings','Michango':'Contributions','Wanachama':'Members','Ujumbe':'Messages','Tangaza kikao, tarehe na mahali':'Announce meeting, date and place','Andika aliyelipa na deni lake':'Record payments and debts','Ongeza na watumie WhatsApp':'Add members and message them on WhatsApp','Kila mwanachama aone taarifa':'Every member sees updates','Package Zetu':'Our Packages','Familia Ndogo':'Small Family','Familia ya Kati':'Medium Family','Familia Kubwa':'Large Family','Jaribio Bure':'Free Trial','Kwa familia mpya':'For new families','kwa mwanachama / mwezi':'per member / month','Chagua Hii':'Choose This','Anza Bure':'Start Free','Bei Rahisi':'Affordable Price','kwa mwanachama mmoja kwa mwezi':'per member per month','Siku 14 za kwanza ni':'First 14 days are','Anza Sasa Bure':'Start Free Now','Watu':'Members','mwezi':'month','Siku 14 za kwanza BURE':'First 14 days FREE','Nyumbani':'Home','Chagua Huduma':'Choose a Service','Toka':'Logout','Ongeza Kikao':'Add Meeting','Ongeza Mwanachama':'Add Member','Andika Mchango':'Record Contribution','Hifadhi Mchango':'Save Contribution','Ujumbe Muhimu':'Important Messages','Hakuna ujumbe':'No messages','Hakuna kikao':'No meetings','Hakuna mchango':'No contributions','Karibu':'Welcome','Imelipwa mpaka':'Paid until','Kulipa Mfumo/Mwezi':'System Fee/Month','Deni Lako':'Your Debt','Ujumbe wa Mwisho':'Latest Messages','Nafasi zilizobaki':'Spaces left','Jina lake':'Their name','Password yake':'Their password','Kichwa':'Title','Mahali':'Place','Maelezo':'Details'},
-fr:{'Vikao vya Familia':'Réunions de Famille','Ingia':'Se connecter','Ingia Sasa':'Se connecter','Sajili Kikao':'Créer un groupe','Siku 14 Bure':'14 jours gratuits','Nimesahau password':'Mot de passe oublié','Rudi Page ya Mbele':'Retour à l’accueil','Huna akaunti?':'Pas de compte ?','Sajili Kikao Chako':'Créez votre groupe','Jina la kikao / familia':'Nom du groupe / famille','Chagua Aina ya Kikao':'Choisissez le type','Familia':'Famille','Ukoo':'Clan','Marafiki':'Amis','Chama':'Association','Kazini':'Travail','Dini':'Religion','Shule':'École','Nyingine':'Autre','Idadi ya watu wenu':'Nombre de membres','Weka idadi ya watu':'Entrez le nombre de membres','Jina lako':'Votre nom','Namba ya simu':'Numéro de téléphone','Anza Siku 14 Bure':'Commencer 14 jours gratuits','Una akaunti?':'Vous avez un compte ?','Huduma Zetu':'Nos services','Vikao':'Réunions','Michango':'Cotisations','Wanachama':'Membres','Ujumbe':'Messages','Package Zetu':'Nos forfaits','kwa mwanachama / mwezi':'par membre / mois','Chagua Hii':'Choisir','Anza Bure':'Commencer gratuitement','Bei Rahisi':'Prix abordable','kwa mwanachama mmoja kwa mwezi':'par membre par mois','Anza Sasa Bure':'Commencer gratuitement','Watu':'Membres','mwezi':'mois','Siku 14 za kwanza BURE':'14 premiers jours GRATUITS','Nyumbani':'Accueil','Chagua Huduma':'Choisissez un service','Toka':'Se déconnecter','Ongeza Kikao':'Ajouter une réunion','Ongeza Mwanachama':'Ajouter un membre','Andika Mchango':'Enregistrer une cotisation','Hifadhi Mchango':'Enregistrer','Ujumbe Muhimu':'Messages importants','Hakuna ujumbe':'Aucun message','Hakuna kikao':'Aucune réunion','Hakuna mchango':'Aucune cotisation','Karibu':'Bienvenue','Imelipwa mpaka':'Payé jusqu’au','Deni Lako':'Votre dette'},
-pt:{'Vikao vya Familia':'Reuniões de Família','Ingia':'Entrar','Ingia Sasa':'Entrar agora','Sajili Kikao':'Registar grupo','Siku 14 Bure':'14 dias grátis','Nimesahau password':'Esqueci a palavra-passe','Rudi Page ya Mbele':'Voltar ao início','Huna akaunti?':'Não tem conta?','Sajili Kikao Chako':'Registe o seu grupo','Jina la kikao / familia':'Nome do grupo / família','Chagua Aina ya Kikao':'Escolha o tipo de grupo','Familia':'Família','Ukoo':'Clã','Marafiki':'Amigos','Chama':'Associação','Kazini':'Trabalho','Dini':'Religião','Shule':'Escola','Nyingine':'Outro','Idadi ya watu wenu':'Número de membros','Weka idadi ya watu':'Indique o número de membros','Jina lako':'O seu nome','Namba ya simu':'Número de telefone','Anza Siku 14 Bure':'Começar 14 dias grátis','Una akaunti?':'Já tem conta?','Huduma Zetu':'Os nossos serviços','Vikao':'Reuniões','Michango':'Contribuições','Wanachama':'Membros','Ujumbe':'Mensagens','Package Zetu':'Os nossos pacotes','kwa mwanachama / mwezi':'por membro / mês','Chagua Hii':'Escolher este','Anza Bure':'Começar grátis','Bei Rahisi':'Preço acessível','kwa mwanachama mmoja kwa mwezi':'por membro por mês','Anza Sasa Bure':'Começar grátis agora','Watu':'Membros','mwezi':'mês','Siku 14 za kwanza BURE':'Primeiros 14 dias GRÁTIS','Nyumbani':'Início','Chagua Huduma':'Escolha um serviço','Toka':'Sair','Ongeza Kikao':'Adicionar reunião','Ongeza Mwanachama':'Adicionar membro','Andika Mchango':'Registar contribuição','Hifadhi Mchango':'Guardar contribuição','Ujumbe Muhimu':'Mensagens importantes','Hakuna ujumbe':'Sem mensagens','Hakuna kikao':'Sem reuniões','Hakuna mchango':'Sem contribuições','Karibu':'Bem-vindo','Imelipwa mpaka':'Pago até','Deni Lako':'A sua dívida'},
-rw:{'Vikao vya Familia':'Inama z’Umuryango','Ingia':'Injira','Ingia Sasa':'Injira ubu','Sajili Kikao':'Iyandikishe itsinda','Siku 14 Bure':'Iminsi 14 ubuntu','Nimesahau password':'Nibagiwe ijambo ry’ibanga','Rudi Page ya Mbele':'Subira ahabanza','Huna akaunti?':'Nta konti ufite?','Sajili Kikao Chako':'Iyandikishe itsinda ryawe','Jina la kikao / familia':'Izina ry’itsinda / umuryango','Chagua Aina ya Kikao':'Hitamo ubwoko bw’itsinda','Familia':'Umuryango','Ukoo':'Umuryango mugari','Marafiki':'Inshuti','Chama':'Ishyirahamwe','Kazini':'Akazi','Dini':'Idini','Shule':'Ishuri','Nyingine':'Ikindi','Idadi ya watu wenu':'Umubare w’abanyamuryango','Weka idadi ya watu':'Shyiramo umubare w’abanyamuryango','Jina lako':'Izina ryawe','Namba ya simu':'Nomero ya telefoni','Anza Siku 14 Bure':'Tangira iminsi 14 ubuntu','Una akaunti?':'Ufite konti?','Huduma Zetu':'Serivisi zacu','Vikao':'Inama','Michango':'Imisanzu','Wanachama':'Abanyamuryango','Ujumbe':'Ubutumwa','Package Zetu':'Amapaki yacu','kwa mwanachama / mwezi':'kuri buri munyamuryango / ukwezi','Chagua Hii':'Hitamo iyi','Anza Bure':'Tangira ubuntu','Bei Rahisi':'Igiciro giciriritse','kwa mwanachama mmoja kwa mwezi':'kuri buri munyamuryango ku kwezi','Anza Sasa Bure':'Tangira ubuntu ubu','Watu':'Abanyamuryango','mwezi':'ukwezi','Siku 14 za kwanza BURE':'Iminsi 14 ya mbere UBUNTU','Nyumbani':'Ahabanza','Chagua Huduma':'Hitamo serivisi','Toka':'Sohoka','Ongeza Kikao':'Ongeraho inama','Ongeza Mwanachama':'Ongeraho umunyamuryango','Andika Mchango':'Andika umusanzu','Hifadhi Mchango':'Bika umusanzu','Ujumbe Muhimu':'Ubutumwa bw’ingenzi','Hakuna ujumbe':'Nta butumwa','Hakuna kikao':'Nta nama','Hakuna mchango':'Nta musanzu','Karibu':'Murakaza neza','Imelipwa mpaka':'Byishyuwe kugeza','Deni Lako':'Umwenda wawe'}};
+en:{'Vikao, michango na madeni ya kikundi chako sehemu moja. Familia, ukoo, chama, marafiki au kazini.':'Meetings, contributions and debts for your group in one place. Family, clan, association, friends or work.','Ingia':'Login','Ingia Sasa':'Login Now','Sajili Kikao':'Register a Group','Siku 14 Bure':'14 Days Free','Nimesahau password':'Forgot password','Rudi Page ya Mbele':'Back to Home','Huna akaunti?':'No account?','Sajili kikao':'Register a group','Sajili Kikao Chako':'Register Your Group','Jina la kikao / kikundi':'Group name','Chagua Aina ya Kikao':'Choose Group Type','Familia':'Family','Ukoo':'Clan','Marafiki':'Friends','Chama':'Association','Kazini':'Work','Dini':'Religion','Shule':'School','Nyingine':'Other','Idadi ya watu wenu':'Number of members','Weka idadi ya watu':'Enter number of members','Jina lako':'Your name','Namba ya simu mfano 0712345678':'Phone number e.g. 0712345678','Namba ya simu':'Phone number','Anza Siku 14 Bure':'Start 14 Days Free','Una akaunti?':'Have an account?','Huduma Zetu':'Our Services','Vikao':'Meetings','Michango':'Contributions','Wanachama':'Members','Ujumbe':'Messages','Tangaza kikao, tarehe na mahali':'Announce meeting, date and place','Andika aliyelipa na deni lake':'Record payments and debts','Ongeza na watumie WhatsApp':'Add members and message them on WhatsApp','Kila mwanachama aone taarifa':'Every member sees updates','Package Zetu':'Our Packages','Kikundi Kidogo':'Small Group','Kikundi cha Kati':'Medium Group','Kikundi Kikubwa':'Large Group','Jaribio Bure':'Free Trial','Kwa kikundi kipya':'For new groups','kwa mwanachama / mwezi':'per member / month','Chagua Hii':'Choose This','Anza Bure':'Start Free','Bei Rahisi':'Affordable Price','kwa mwanachama mmoja kwa mwezi':'per member per month','Kiwango cha chini watu 10':'Minimum 10 members','kiwango cha chini watu 10':'minimum 10 members','Siku 14 za kwanza ni':'First 14 days are','Anza Sasa Bure':'Start Free Now','Watu':'Members','mwezi':'month','Siku 14 za kwanza BURE':'First 14 days FREE','Nyumbani':'Home','Chagua Huduma':'Choose a Service','Toka':'Logout','Ongeza Kikao':'Add Meeting','Ongeza Mwanachama':'Add Member','Andika Mchango':'Record Contribution','Hifadhi Mchango':'Save Contribution','Ujumbe Muhimu':'Important Messages','Hakuna ujumbe':'No messages','Hakuna kikao':'No meetings','Hakuna mchango':'No contributions','Karibu':'Welcome','Imelipwa mpaka':'Paid until','Kulipa Mfumo/Mwezi':'System Fee/Month','Deni Lako':'Your Debt','Ujumbe wa Mwisho':'Latest Messages','Nafasi zilizobaki':'Spaces left','Jina lake':'Their name','Password yake':'Their password','Kichwa':'Title','Mahali':'Place','Maelezo':'Details'},
+fr:{'Ingia':'Se connecter','Ingia Sasa':'Se connecter','Sajili Kikao':'Créer un groupe','Siku 14 Bure':'14 jours gratuits','Nimesahau password':'Mot de passe oublié','Rudi Page ya Mbele':'Retour à l’accueil','Huna akaunti?':'Pas de compte ?','Sajili Kikao Chako':'Créez votre groupe','Jina la kikao / kikundi':'Nom du groupe','Chagua Aina ya Kikao':'Choisissez le type','Familia':'Famille','Ukoo':'Clan','Marafiki':'Amis','Chama':'Association','Kazini':'Travail','Dini':'Religion','Shule':'École','Nyingine':'Autre','Idadi ya watu wenu':'Nombre de membres','Weka idadi ya watu':'Entrez le nombre de membres','Jina lako':'Votre nom','Namba ya simu':'Numéro de téléphone','Anza Siku 14 Bure':'Commencer 14 jours gratuits','Una akaunti?':'Vous avez un compte ?','Huduma Zetu':'Nos services','Vikao':'Réunions','Michango':'Cotisations','Wanachama':'Membres','Ujumbe':'Messages','Package Zetu':'Nos forfaits','kwa mwanachama / mwezi':'par membre / mois','Chagua Hii':'Choisir','Anza Bure':'Commencer gratuitement','Bei Rahisi':'Prix abordable','kwa mwanachama mmoja kwa mwezi':'par membre par mois','Kiwango cha chini watu 10':'Minimum 10 membres','kiwango cha chini watu 10':'minimum 10 membres','Anza Sasa Bure':'Commencer gratuitement','Watu':'Membres','mwezi':'mois','Siku 14 za kwanza BURE':'14 premiers jours GRATUITS','Nyumbani':'Accueil','Chagua Huduma':'Choisissez un service','Toka':'Se déconnecter','Ongeza Kikao':'Ajouter une réunion','Ongeza Mwanachama':'Ajouter un membre','Andika Mchango':'Enregistrer une cotisation','Hifadhi Mchango':'Enregistrer','Ujumbe Muhimu':'Messages importants','Hakuna ujumbe':'Aucun message','Hakuna kikao':'Aucune réunion','Hakuna mchango':'Aucune cotisation','Karibu':'Bienvenue','Imelipwa mpaka':'Payé jusqu’au','Deni Lako':'Votre dette'},
+pt:{'Ingia':'Entrar','Ingia Sasa':'Entrar agora','Sajili Kikao':'Registar grupo','Siku 14 Bure':'14 dias grátis','Nimesahau password':'Esqueci a palavra-passe','Rudi Page ya Mbele':'Voltar ao início','Huna akaunti?':'Não tem conta?','Sajili Kikao Chako':'Registe o seu grupo','Jina la kikao / kikundi':'Nome do grupo','Chagua Aina ya Kikao':'Escolha o tipo de grupo','Familia':'Família','Ukoo':'Clã','Marafiki':'Amigos','Chama':'Associação','Kazini':'Trabalho','Dini':'Religião','Shule':'Escola','Nyingine':'Outro','Idadi ya watu wenu':'Número de membros','Weka idadi ya watu':'Indique o número de membros','Jina lako':'O seu nome','Namba ya simu':'Número de telefone','Anza Siku 14 Bure':'Começar 14 dias grátis','Una akaunti?':'Já tem conta?','Huduma Zetu':'Os nossos serviços','Vikao':'Reuniões','Michango':'Contribuições','Wanachama':'Membros','Ujumbe':'Mensagens','Package Zetu':'Os nossos pacotes','kwa mwanachama / mwezi':'por membro / mês','Chagua Hii':'Escolher este','Anza Bure':'Começar grátis','Bei Rahisi':'Preço acessível','kwa mwanachama mmoja kwa mwezi':'por membro por mês','Kiwango cha chini watu 10':'Mínimo 10 membros','kiwango cha chini watu 10':'mínimo 10 membros','Anza Sasa Bure':'Começar grátis agora','Watu':'Membros','mwezi':'mês','Siku 14 za kwanza BURE':'Primeiros 14 dias GRÁTIS','Nyumbani':'Início','Chagua Huduma':'Escolha um serviço','Toka':'Sair','Ongeza Kikao':'Adicionar reunião','Ongeza Mwanachama':'Adicionar membro','Andika Mchango':'Registar contribuição','Hifadhi Mchango':'Guardar contribuição','Ujumbe Muhimu':'Mensagens importantes','Hakuna ujumbe':'Sem mensagens','Hakuna kikao':'Sem reuniões','Hakuna mchango':'Sem contribuições','Karibu':'Bem-vindo','Imelipwa mpaka':'Pago até','Deni Lako':'A sua dívida'},
+rw:{'Ingia':'Injira','Ingia Sasa':'Injira ubu','Sajili Kikao':'Iyandikishe itsinda','Siku 14 Bure':'Iminsi 14 ubuntu','Nimesahau password':'Nibagiwe ijambo ry’ibanga','Rudi Page ya Mbele':'Subira ahabanza','Huna akaunti?':'Nta konti ufite?','Sajili Kikao Chako':'Iyandikishe itsinda ryawe','Jina la kikao / kikundi':'Izina ry’itsinda','Chagua Aina ya Kikao':'Hitamo ubwoko bw’itsinda','Familia':'Umuryango','Ukoo':'Umuryango mugari','Marafiki':'Inshuti','Chama':'Ishyirahamwe','Kazini':'Akazi','Dini':'Idini','Shule':'Ishuri','Nyingine':'Ikindi','Idadi ya watu wenu':'Umubare w’abanyamuryango','Weka idadi ya watu':'Shyiramo umubare w’abanyamuryango','Jina lako':'Izina ryawe','Namba ya simu':'Nomero ya telefoni','Anza Siku 14 Bure':'Tangira iminsi 14 ubuntu','Una akaunti?':'Ufite konti?','Huduma Zetu':'Serivisi zacu','Vikao':'Inama','Michango':'Imisanzu','Wanachama':'Abanyamuryango','Ujumbe':'Ubutumwa','Package Zetu':'Amapaki yacu','kwa mwanachama / mwezi':'kuri buri munyamuryango / ukwezi','Chagua Hii':'Hitamo iyi','Anza Bure':'Tangira ubuntu','Bei Rahisi':'Igiciro giciriritse','kwa mwanachama mmoja kwa mwezi':'kuri buri munyamuryango ku kwezi','Kiwango cha chini watu 10':'Byibuze abanyamuryango 10','kiwango cha chini watu 10':'byibuze abanyamuryango 10','Anza Sasa Bure':'Tangira ubuntu ubu','Watu':'Abanyamuryango','mwezi':'ukwezi','Siku 14 za kwanza BURE':'Iminsi 14 ya mbere UBUNTU','Nyumbani':'Ahabanza','Chagua Huduma':'Hitamo serivisi','Toka':'Sohoka','Ongeza Kikao':'Ongeraho inama','Ongeza Mwanachama':'Ongeraho umunyamuryango','Andika Mchango':'Andika umusanzu','Hifadhi Mchango':'Bika umusanzu','Ujumbe Muhimu':'Ubutumwa bw’ingenzi','Hakuna ujumbe':'Nta butumwa','Hakuna kikao':'Nta nama','Hakuna mchango':'Nta musanzu','Karibu':'Murakaza neza','Imelipwa mpaka':'Byishyuwe kugeza','Deni Lako':'Umwenda wawe'}};
 function tr(s){return (DICT[lang]&&DICT[lang][s])||s}
 function translateText(s){
 if(country!='TZ')s=s.replace(/Tsh\s*([0-9,]+)/g,(m,a)=>C().cur+' '+(parseInt(a.replace(/,/g,''))/1000*C().price).toLocaleString());
@@ -351,12 +361,12 @@ let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 let nodes=[];while(w.nextNode())nodes.push(w.currentNode);
 nodes.forEach(n=>{if(n.parentElement&&!n.parentElement.closest('#langBar'))n.nodeValue=translateText(n.nodeValue)});
 document.querySelectorAll('input[placeholder]').forEach(i=>i.placeholder=translateText(i.placeholder));
-document.title=translateText('Vikao vya Familia')}
+document.title='KikaoHub'}
 let bar=document.createElement('div');bar.id='langBar';
-bar.style.cssText='position:fixed;top:8px;right:8px;z-index:99;display:flex;gap:5px';
-bar.innerHTML='<select id="countrySel" style="width:auto;padding:8px;margin:0;border-radius:10px;font-size:14px">'+
+bar.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:9999;display:flex;gap:5px;justify-content:flex-end';
+bar.innerHTML='<select id="countrySel" style="width:48%;max-width:180px;padding:9px;margin:0;border-radius:10px;font-size:14px;background:#fff">'+
 Object.keys(COUNTRIES).map(k=>'<option value="'+k+'"'+(k==country?' selected':'')+'>'+COUNTRIES[k].name+'</option>').join('')+
-'</select><select id="langSel" style="width:auto;padding:8px;margin:0;border-radius:10px;font-size:14px">'+
+'</select><select id="langSel" style="width:38%;max-width:140px;padding:9px;margin:0;border-radius:10px;font-size:14px;background:#fff">'+
 Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k==lang?' selected':'')+'>'+LANGS[k]+'</option>').join('')+'</select>';
 document.body.appendChild(bar);
 $('countrySel').onchange=e=>{localStorage.setItem('country',e.target.value);
