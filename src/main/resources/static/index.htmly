@@ -69,7 +69,21 @@ summary{font-weight:800;cursor:pointer}
 .mission h2{margin:0 0 8px;font-size:28px}.mission p{line-height:1.65;margin:0}
 .counters{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;text-align:center}
 .counter b{font-size:34px;color:#0b1f3a;display:block}.counter{color:#64748b;font-weight:700}
-@media(max-width:560px){.hero h1{font-size:39px}.steps{grid-template-columns:1fr}.consultHero h1{font-size:38px}.counters{grid-template-columns:1fr 1fr}}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.plan{background:#fff;border:1px solid #e2e8f0;border-top:5px solid #0b1f3a;border-radius:6px;padding:30px 24px;text-align:center;position:relative;transition:.2s}
+.plan:hover{transform:translateY(-6px);box-shadow:0 22px 40px #0b1f3a22}
+.plan h4{margin:0;color:#0b1f3a;letter-spacing:2px;font-size:15px}
+.plan .members{color:#64748b;margin:8px 0 18px}
+.plan .amount{font-size:42px;font-weight:900;color:#0b1f3a;line-height:1}
+.plan .amount small{font-size:16px;color:#64748b;font-weight:600}
+.plan .per{color:#64748b;margin:8px 0 20px}
+.plan ul{list-style:none;padding:18px 0;margin:0 0 22px;border-top:1px solid #e2e8f0;text-align:left;line-height:2.15;color:#334155}
+.plan li:before{content:"✓";color:#f97316;font-weight:900;margin-right:10px}
+.plan button{border-radius:4px;background:#0b1f3a;box-shadow:none}
+.plan.popular{border-top-color:#f97316;box-shadow:0 22px 40px #0b1f3a1f}
+.plan.popular button{background:#f97316}
+.ribbon{position:absolute;top:16px;right:-8px;background:#f97316;color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;padding:7px 14px;border-radius:3px}
+@media(max-width:560px){.hero h1{font-size:39px}.steps{grid-template-columns:1fr}.consultHero h1{font-size:38px}.counters{grid-template-columns:1fr 1fr}.pricing{grid-template-columns:1fr}}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
 let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
@@ -134,15 +148,27 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <div class="feature"><span>👥</span><b>Wanachama</b><p>Ongeza na watumie WhatsApp</p></div>
 <div class="feature"><span>💬</span><b>Ujumbe</b><p>Kila mwanachama aone taarifa</p></div>
 </div></div>
-<div class="card"><h2 style="text-align:center">📦 Package Zetu</h2><div class="features">
-<div class="feature"><span>🌱</span><b>Kikundi Kidogo</b><p>Wanachama 1 - 10</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
-<p>✅ Vikao<br>✅ Michango<br>✅ Ujumbe</p><button onclick="goRegister()">Chagua Hii</button></div>
-<div class="feature" style="background:#dcfce7;border:3px solid #16a34a"><span>⭐</span><b>Kikundi cha Kati</b><p>Wanachama 11 - 30</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
-<p>✅ Vikao<br>✅ Michango na Madeni<br>✅ WhatsApp kwa Wanachama</p><button class="green" onclick="goRegister()">Chagua Hii</button></div>
-<div class="feature"><span>👑</span><b>Kikundi Kikubwa</b><p>Wanachama 31 na zaidi</p><h3>Tsh 1,000</h3><p>kwa mwanachama / mwezi</p>
-<p>✅ Huduma Zote<br>✅ Wanachama Wengi<br>✅ Ripoti za Michango</p><button onclick="goRegister()">Chagua Hii</button></div>
-<div class="feature" style="background:#fff7ed"><span>🎁</span><b>Jaribio Bure</b><p>Kwa kikundi kipya</p><h3>BURE</h3><p>Siku 14 za kwanza</p>
-<p>✅ Huduma Zote<br>✅ Hakuna Malipo<br>✅ Anza Mara Moja</p><button onclick="goRegister()">Anza Bure</button></div>
+<div class="card" style="background:none;box-shadow:none;border:0;padding:10px 0">
+<p style="text-align:center;color:#f97316;font-weight:900;letter-spacing:3px;margin:0">BEI ZETU</p>
+<h2 style="text-align:center;color:#0b1f3a;font-size:34px">Package Zetu</h2>
+<div class="pricing">
+<div class="plan"><h4>KIKUNDI KIDOGO</h4><p class="members">Wanachama 1 - 10</p>
+<div class="amount">Tsh 1,000</div><p class="per">kwa mwanachama / mwezi</p>
+<ul><li>Vikao</li><li>Michango</li><li>Ujumbe</li></ul>
+<button onclick="goRegister()">Chagua Hii</button></div>
+<div class="plan popular"><div class="ribbon">MAARUFU ZAIDI</div>
+<h4>KIKUNDI CHA KATI</h4><p class="members">Wanachama 11 - 30</p>
+<div class="amount">Tsh 1,000</div><p class="per">kwa mwanachama / mwezi</p>
+<ul><li>Vikao</li><li>Michango na Madeni</li><li>WhatsApp kwa Wanachama</li></ul>
+<button onclick="goRegister()">Chagua Hii</button></div>
+<div class="plan"><h4>KIKUNDI KIKUBWA</h4><p class="members">Wanachama 31 na zaidi</p>
+<div class="amount">Tsh 1,000</div><p class="per">kwa mwanachama / mwezi</p>
+<ul><li>Huduma Zote</li><li>Wanachama Wengi</li><li>Ripoti za Michango</li></ul>
+<button onclick="goRegister()">Chagua Hii</button></div>
+<div class="plan"><h4>JARIBIO BURE</h4><p class="members">Kwa kikundi kipya</p>
+<div class="amount">BURE</div><p class="per">Siku 14 za kwanza</p>
+<ul><li>Huduma Zote</li><li>Hakuna Malipo</li><li>Anza Mara Moja</li></ul>
+<button onclick="goRegister()">Anza Bure</button></div>
 </div></div>
 <div class="card"><h2 style="text-align:center">Jinsi Inavyofanya Kazi</h2>
 <div class="steps">
@@ -481,7 +507,10 @@ Object.assign(DICT.en,{
 'Simamia Kikundi Chako Kama Kampuni Kubwa':'Manage Your Group Like a Big Company',
 'Lengo Letu':'Our Mission',
 'Kumalizana na ugomvi wa nani amelipa. Kila mwanachama aone mchango na deni lake mwenyewe, na report itumwe WhatsApp kwa dakika moja.':'End arguments about who paid. Every member sees their own contribution and debt, and the report is sent on WhatsApp in one minute.',
-'Nchi':'Countries','Lugha':'Languages','Siku Bure':'Free Days'});
+'Nchi':'Countries','Lugha':'Languages','Siku Bure':'Free Days',
+'BEI ZETU':'OUR PRICING','MAARUFU ZAIDI':'MOST POPULAR',
+'KIKUNDI KIDOGO':'SMALL GROUP','KIKUNDI CHA KATI':'MEDIUM GROUP',
+'KIKUNDI KIKUBWA':'LARGE GROUP','JARIBIO BURE':'FREE TRIAL'});
 const _alert=window.alert;window.alert=s=>_alert(translateText(String(s)));
 const _confirm=window.confirm;window.confirm=s=>_confirm(translateText(String(s)));
 function tr(s){return (DICT[lang]&&DICT[lang][s])||s}
@@ -498,12 +527,12 @@ nodes.forEach(n=>{if(n.parentElement&&!n.parentElement.closest('#langBar')&&n.pa
 document.querySelectorAll('input[placeholder]').forEach(i=>i.placeholder=translateText(i.placeholder));
 document.title='KikaoHub'}
 let bar=document.createElement('div');bar.id='langBar';
-bar.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:9999;display:flex;gap:5px;justify-content:flex-end';
+bar.style.cssText='background:#0b1f3a;padding:8px;display:flex;gap:5px;justify-content:flex-end';
 bar.innerHTML='<select id="countrySel" style="width:48%;max-width:180px;padding:9px;margin:0;border-radius:10px;font-size:14px;background:#fff">'+
 Object.keys(COUNTRIES).map(k=>'<option value="'+k+'"'+(k==country?' selected':'')+'>'+COUNTRIES[k].name+'</option>').join('')+
 '</select><select id="langSel" style="width:38%;max-width:140px;padding:9px;margin:0;border-radius:10px;font-size:14px;background:#fff">'+
 Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k==lang?' selected':'')+'>'+LANGS[k]+'</option>').join('')+'</select>';
-document.body.appendChild(bar);
+document.body.prepend(bar);
 $('countrySel').onchange=e=>{localStorage.setItem('country',e.target.value);
 localStorage.setItem('lang',COUNTRIES[e.target.value].lang);location.reload()};
 $('langSel').onchange=e=>{localStorage.setItem('lang',e.target.value);location.reload()};
