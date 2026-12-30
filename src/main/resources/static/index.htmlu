@@ -55,7 +55,21 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 details{background:#f8fafc;border:1px solid #e8eef5;border-radius:16px;padding:15px;margin:9px 0}
 summary{font-weight:800;cursor:pointer}
 .trust{text-align:center;color:#64748b;font-weight:700;line-height:1.9}
-@media(max-width:560px){.hero h1{font-size:39px}.steps{grid-template-columns:1fr}}
+.topbar{background:#0b1f3a;color:#fff;padding:10px 16px;font-size:14px;text-align:center}
+.navbar{background:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 20px #0001;position:sticky;top:0;z-index:5}
+.navbar b{font-size:24px;color:#0b1f3a}.navbar span{color:#f97316}
+.navbar button{width:auto;padding:11px 22px;margin:0}
+.consultHero{min-height:560px;background:linear-gradient(90deg,#0b1f3ae8 20%,#0b1f3a66),url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1400') center/cover;color:#fff;padding:90px 22px 120px}
+.consultHero small{color:#fb923c;font-weight:900;letter-spacing:3px}
+.consultHero h1{font-size:48px;line-height:1.08;letter-spacing:-1.5px;max-width:560px;margin:14px 0}
+.consultHero p{font-size:19px;line-height:1.65;max-width:520px}
+.consultHero button{width:auto;padding:16px 30px;margin-right:8px}
+.orange{background:linear-gradient(135deg,#ea580c,#f97316)}
+.mission{background:#f97316;color:#fff;padding:28px;border-radius:8px;margin:-70px 14px 18px;position:relative;box-shadow:0 20px 40px #ea580c44}
+.mission h2{margin:0 0 8px;font-size:28px}.mission p{line-height:1.65;margin:0}
+.counters{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;text-align:center}
+.counter b{font-size:34px;color:#0b1f3a;display:block}.counter{color:#64748b;font-weight:700}
+@media(max-width:560px){.hero h1{font-size:39px}.steps{grid-template-columns:1fr}.consultHero h1{font-size:38px}.counters{grid-template-columns:1fr 1fr}}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
 let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
@@ -83,11 +97,19 @@ return r}
 function goRegister(){auth='register';landing();setTimeout(()=>{let f=$('familyName');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}},100)}
 function calc(){let n=+$('people').value||0;let b=Math.max(10,n);$('total').innerHTML='Watu '+n+(n<10?' (kiwango cha chini watu 10)':'')+' × Tsh 1,000<b>Tsh '+(b*1000).toLocaleString()+' / mwezi</b>Siku 14 za kwanza BURE'}
 function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTML=`
-<div class="hero"><div class="logo">🤝</div><h1>KikaoHub</h1>
+<div class="topbar">📞 0778 709 707 &nbsp; | &nbsp; Siku 14 za kwanza BURE</div>
+<div class="navbar"><b>Kikao<span>Hub</span></b><button class="orange" onclick="auth='login';landing()">Ingia</button></div>
+<div class="consultHero"><small>KARIBU KIKAOHUB</small>
+<h1>Simamia Kikundi Chako Kama Kampuni Kubwa</h1>
 <p>Vikao, michango na madeni ya kikundi chako sehemu moja. Familia, ukoo, chama, marafiki au kazini.</p>
-<button class="white" onclick="auth='login';landing()">🔐 Ingia</button>
-<button class="green" onclick="goRegister()">✨ Sajili Kikao - Siku 14 Bure</button></div>
-<div class="wrap">
+<button class="orange" onclick="goRegister()">Sajili Kikao - Siku 14 Bure</button>
+<button class="white" onclick="auth='login';landing()">Ingia</button></div>
+<div class="mission"><h2>Lengo Letu</h2>
+<p>Kumalizana na ugomvi wa nani amelipa. Kila mwanachama aone mchango na deni lake mwenyewe, na report itumwe WhatsApp kwa dakika moja.</p></div>
+<div class="wrap"><div class="card"><div class="counters">
+<div class="counter"><b>7</b>Nchi</div><div class="counter"><b>5</b>Lugha</div>
+<div class="counter"><b>14</b>Siku Bure</div><div class="counter"><b>24/7</b>WhatsApp</div>
+</div></div>
 ${auth=='login'?`<div class="card"><h2>🔐 Ingia</h2>
 <input id="phone" inputmode="tel" placeholder="Namba ya simu mfano 0712345678"><input id="password" type="password" placeholder="Password">
 <button onclick="login(this)">Ingia Sasa</button>
@@ -454,7 +476,12 @@ Object.assign(DICT.en,{
 'Wanachama wangu wataona nini?':'What will my members see?',
 'Wataona vikao, ujumbe, na deni lao wenyewe.':'They will see meetings, messages, and their own debt.',
 'Naweza kuongeza watu baadaye?':'Can I add people later?',
-'Ndiyo, ukiongeza kiwango cha malipo.':'Yes, when you increase your payment plan.'});
+'Ndiyo, ukiongeza kiwango cha malipo.':'Yes, when you increase your payment plan.',
+'KARIBU KIKAOHUB':'WELCOME TO KIKAOHUB',
+'Simamia Kikundi Chako Kama Kampuni Kubwa':'Manage Your Group Like a Big Company',
+'Lengo Letu':'Our Mission',
+'Kumalizana na ugomvi wa nani amelipa. Kila mwanachama aone mchango na deni lake mwenyewe, na report itumwe WhatsApp kwa dakika moja.':'End arguments about who paid. Every member sees their own contribution and debt, and the report is sent on WhatsApp in one minute.',
+'Nchi':'Countries','Lugha':'Languages','Siku Bure':'Free Days'});
 const _alert=window.alert;window.alert=s=>_alert(translateText(String(s)));
 const _confirm=window.confirm;window.confirm=s=>_confirm(translateText(String(s)));
 function tr(s){return (DICT[lang]&&DICT[lang][s])||s}
