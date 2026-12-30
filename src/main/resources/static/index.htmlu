@@ -6,38 +6,56 @@
 <meta property="og:description" content="Vikao, michango na madeni ya kikundi chako sehemu moja. Siku 14 bure.">
 <meta property="og:type" content="website">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;margin:0;padding-bottom:85px;color:#172033}
-.hero{background:linear-gradient(135deg,#052e22,#0f766e,#22c55e);color:#fff;padding:55px 20px 70px;text-align:center;border-radius:0 0 38px 38px}
-.hero .logo{font-size:65px}.hero h1{font-size:38px;margin:8px 0}.hero p{font-size:18px;opacity:.92;line-height:1.5}
-.wrap{max-width:850px;margin:-42px auto 0;padding:0 13px}
-.card{background:#fff;padding:22px;border-radius:26px;box-shadow:0 12px 35px #0002;margin-bottom:15px}
-input,select{width:100%;padding:15px;margin:6px 0;border:1px solid #dbe2ea;border-radius:15px;font-size:16px;background:#f8fafc}
-button{width:100%;padding:15px;margin:6px 0;border:0;border-radius:15px;background:#0f766e;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
-button:disabled{opacity:.5}
-.green{background:#16a34a}.red{background:#dc2626}.white{background:#fff;color:#0f766e}.ghost{background:#e2e8f0;color:#334155}.blue{background:#2563eb}
-.waBtn{background:#25d366}.pdfBtn{background:#dc2626}
-.features{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.feature{background:#f0fdf4;padding:18px;border-radius:19px;text-align:center}
-.feature span{font-size:34px;display:block}
-.price{text-align:center;background:linear-gradient(135deg,#fff7ed,#ffedd5);padding:20px;border-radius:20px}
-.price b{font-size:30px;color:#ea580c}
-.total{text-align:center;background:#dcfce7;padding:16px;border-radius:16px;margin:8px 0;font-size:17px}
-.total b{display:block;font-size:28px;color:#166534}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
-.stat{background:linear-gradient(135deg,#ecfdf5,#dcfce7);padding:15px 6px;border-radius:18px;text-align:center;font-size:13px}
-.stat b{display:block;font-size:19px;margin-top:5px}.debt{color:#dc2626}
-.item{background:#f8fafc;border:1px solid #e5eaf1;padding:15px;margin:9px 0;border-radius:17px}
-.badge{background:#dcfce7;color:#166534;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:bold}
-.wa{background:#25d366;color:#fff;text-decoration:none;display:block;text-align:center;padding:11px;border-radius:12px;font-weight:bold;margin-top:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -5px 25px #0002;z-index:9}
-.nav button{background:none;color:#64748b;border-radius:0;margin:0;padding:11px 2px;font-size:12px}
-.nav button.active{color:#0f766e;border-top:4px solid #16a34a}.nav span{display:block;font-size:22px}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu button{height:92px;font-size:17px;background:linear-gradient(135deg,#0f766e,#16a34a)}
+*{box-sizing:border-box}
+body{font-family:Inter,Arial,sans-serif;background:#f6f8fb;margin:0;padding-bottom:92px;color:#0f172a}
+.hero{background:radial-gradient(600px 300px at 15% 0%,#34d39955,transparent),radial-gradient(600px 300px at 90% 10%,#38bdf855,transparent),linear-gradient(135deg,#022c22,#065f46 55%,#0f766e);color:#fff;padding:84px 20px 96px;text-align:center;border-radius:0 0 44px 44px}
+.hero .logo{font-size:72px;filter:drop-shadow(0 12px 20px #0006)}
+.hero h1{font-size:46px;font-weight:900;letter-spacing:-1.5px;margin:10px 0}
+.hero p{font-size:19px;line-height:1.65;opacity:.94;max-width:620px;margin:0 auto 22px}
+.hero button{max-width:420px;margin:7px auto;display:block}
+.wrap{max-width:920px;margin:-54px auto 0;padding:0 14px}
+.card{background:#fff;padding:28px 22px;border-radius:28px;box-shadow:0 20px 45px #0f172a14;border:1px solid #e8eef5;margin-bottom:18px}
+.card h2{font-size:27px;letter-spacing:-.6px;margin-top:0}
+input,select{width:100%;padding:16px;margin:7px 0;border:1.5px solid #dbe4ef;border-radius:16px;font-size:16px;background:#fbfdff;font-family:inherit}
+input:focus,select:focus{outline:3px solid #22c55e33;border-color:#16a34a}
+button{width:100%;padding:16px;margin:7px 0;border:0;border-radius:999px;background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit;box-shadow:0 10px 22px #16a34a33;transition:.15s}
+button:active{transform:scale(.98)}button:disabled{opacity:.5}
+.green{background:linear-gradient(135deg,#16a34a,#22c55e)}.red{background:linear-gradient(135deg,#dc2626,#ef4444)}
+.white{background:#fff;color:#065f46}.ghost{background:#eef2f7;color:#334155;box-shadow:none}
+.blue{background:linear-gradient(135deg,#2563eb,#06b6d4)}.waBtn{background:linear-gradient(135deg,#16a34a,#25d366)}
+.pdfBtn{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.feature{background:linear-gradient(180deg,#f0fdf4,#fff);border:1px solid #dcfce7;padding:24px 14px;border-radius:24px;text-align:center}
+.feature span{font-size:40px;display:block;margin-bottom:8px}
+.feature h3{font-size:24px;margin:8px 0}
+.price{text-align:center;background:linear-gradient(135deg,#fff7ed,#ffedd5);padding:28px;border-radius:28px}
+.price b{font-size:38px;color:#ea580c;letter-spacing:-1px}
+.total{text-align:center;background:#dcfce7;padding:18px;border-radius:18px;margin:10px 0;font-size:17px}
+.total b{display:block;font-size:30px;color:#166534}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:linear-gradient(180deg,#ecfdf5,#dcfce7);padding:18px 6px;border-radius:20px;text-align:center;font-size:13px}
+.stat b{display:block;font-size:20px;margin-top:6px}.debt{color:#dc2626}
+.item{background:#fbfdff;border:1px solid #e5edf5;padding:17px;margin:10px 0;border-radius:20px}
+.badge{background:#dcfce7;color:#166534;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800}
+.wa{background:#25d366;color:#fff;text-decoration:none;display:block;text-align:center;padding:14px;border-radius:999px;font-weight:800;margin-top:9px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(12px);display:flex;box-shadow:0 -8px 30px #0f172a1a;z-index:9}
+.nav button{background:none;color:#64748b;border-radius:0;margin:0;padding:12px 2px;font-size:12px;box-shadow:none}
+.nav button.active{color:#0f766e;border-top:4px solid #16a34a}.nav span{display:block;font-size:23px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menu button{height:104px;font-size:18px;border-radius:24px;background:linear-gradient(135deg,#0f766e,#16a34a)}
 .menu button:nth-child(2){background:linear-gradient(135deg,#2563eb,#06b6d4)}
 .menu button:nth-child(3){background:linear-gradient(135deg,#9333ea,#ec4899)}
 .menu button:nth-child(4){background:linear-gradient(135deg,#ea580c,#f59e0b)}
-.warn{background:#fef2f2;border:2px solid #dc2626;color:#991b1b;padding:16px;border-radius:16px;text-align:center;font-weight:bold}
+.warn{background:#fef2f2;border:2px solid #dc2626;color:#991b1b;padding:18px;border-radius:18px;text-align:center;font-weight:700}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center}
+.step{background:#f8fafc;border:1px solid #e8eef5;border-radius:22px;padding:20px 10px}
+.step i{display:inline-flex;width:42px;height:42px;align-items:center;justify-content:center;border-radius:50%;background:#16a34a;color:#fff;font-style:normal;font-weight:900;font-size:19px}
+.quote{background:#f0fdf4;border-left:6px solid #16a34a;border-radius:18px;padding:18px;margin:12px 0;line-height:1.6}
+details{background:#f8fafc;border:1px solid #e8eef5;border-radius:16px;padding:15px;margin:9px 0}
+summary{font-weight:800;cursor:pointer}
+.trust{text-align:center;color:#64748b;font-weight:700;line-height:1.9}
+@media(max-width:560px){.hero h1{font-size:39px}.steps{grid-template-columns:1fr}}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
 let user=null,data={members:[],meetings:[],contributions:[],messages:[]},page='home',auth='landing',busy=false;
@@ -104,6 +122,22 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <div class="feature" style="background:#fff7ed"><span>🎁</span><b>Jaribio Bure</b><p>Kwa kikundi kipya</p><h3>BURE</h3><p>Siku 14 za kwanza</p>
 <p>✅ Huduma Zote<br>✅ Hakuna Malipo<br>✅ Anza Mara Moja</p><button onclick="goRegister()">Anza Bure</button></div>
 </div></div>
+<div class="card"><h2 style="text-align:center">Jinsi Inavyofanya Kazi</h2>
+<div class="steps">
+<div class="step"><i>1</i><h3>Sajili Kikao</h3><p>Jaza jina la kikundi na idadi ya watu. Siku 14 bure.</p></div>
+<div class="step"><i>2</i><h3>Ongeza Wanachama</h3><p>Weka majina na namba zao za simu.</p></div>
+<div class="step"><i>3</i><h3>Andika Michango</h3><p>Tuma report na madeni kwenye WhatsApp.</p></div>
+</div></div>
+<div class="card"><h2 style="text-align:center">Wanachama Wanasema Nini</h2>
+<div class="quote">⭐⭐⭐⭐⭐<br>"Sasa kila mwanachama anaona deni lake mwenyewe. Hakuna tena ugomvi wa nani amelipa."<br><b>Mwenyekiti wa Ukoo, Dar es Salaam</b></div>
+<div class="quote">⭐⭐⭐⭐⭐<br>"Report ya PDF natuma kwenye group la WhatsApp kila mwezi. Kazi ya dakika moja."<br><b>Mhazini wa Chama, Arusha</b></div>
+<p class="trust">✅ Hakuna kupakua app &nbsp; ✅ Inafanya kazi kwenye simu yoyote<br>✅ Kiswahili, English, Français, Português, Kinyarwanda</p></div>
+<div class="card"><h2 style="text-align:center">Maswali Yanayoulizwa Sana</h2>
+<details><summary>Nahitaji kupakua app?</summary><p>Hapana. Inafunguka kwenye browser ya simu yako.</p></details>
+<details><summary>Nalipaje?</summary><p>Kwa simu kwenda namba iliyo kwenye mfumo, kisha tuma screenshot WhatsApp.</p></details>
+<details><summary>Wanachama wangu wataona nini?</summary><p>Wataona vikao, ujumbe, na deni lao wenyewe.</p></details>
+<details><summary>Naweza kuongeza watu baadaye?</summary><p>Ndiyo, ukiongeza kiwango cha malipo.</p></details>
+</div>
 <div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Kiwango cha chini watu 10<br>Siku 14 za kwanza ni <b>BURE</b></p>
 <button onclick="goRegister()">Anza Sasa Bure</button></div>
 </div>`;translatePage()}
@@ -198,8 +232,8 @@ await navigator.share({files:[file],title:'Report ya Michango',text:reportText()
 function show(){window.scrollTo(0,0);nav();
 let debt=data.contributions.reduce((s,c)=>s+c.amount-c.paid,0),paid=data.contributions.reduce((s,c)=>s+c.paid,0);
 let myDebt=data.contributions.filter(c=>c.memberId==user.member.id).reduce((s,c)=>s+c.amount-c.paid,0);
-let top=`<div class="hero" style="padding:55px 20px 60px;text-align:left"><h1 style="font-size:29px">${esc(user.family.name)}</h1>
-<p>${esc(user.family.type||'')} - Watu ${limit()}<br>Karibu ${esc(user.member.name)} - Imelipwa mpaka ${esc(user.family.paidUntil)}</p></div>
+let top=`<div class="hero" style="padding:70px 20px 76px;text-align:left"><h1 style="font-size:31px">${esc(user.family.name)}</h1>
+<p style="margin:0">${esc(user.family.type||'')} - Watu ${limit()}<br>Karibu ${esc(user.member.name)} - Imelipwa mpaka ${esc(user.family.paidUntil)}</p></div>
 <div class="wrap"><div class="card"><div class="grid">
 <div class="stat">👥 Wanachama<b>${data.members.length} / ${limit()}</b></div>
 <div class="stat">💵 Kulipa Mfumo/Mwezi<b>Tsh ${(limit()*1000).toLocaleString()}</b></div>
@@ -378,6 +412,49 @@ Object.assign(DICT.en,{
 'Subiri...':'Wait...','Ameongezwa':'Added','Kikao kimeongezwa na ujumbe umetumwa':'Meeting added and message sent',
 'Mchango umehifadhiwa':'Contribution saved','Una uhakika kufuta mchango huu?':'Are you sure you want to delete this contribution?',
 'Futa kikao hiki?':'Delete this meeting?','Kumfuta mwanachama huyu na record zake?':'Delete this member and their records?'});
+Object.assign(DICT.en,{
+'Muda wenu umeisha. Lipeni':'Your time has expired. Pay',
+'kuendelea kutumia mfumo.':'to continue using the system.','kuendelea.':'to continue.',
+'Simu au password si sahihi':'Phone or password is incorrect',
+'Namba hii imeshatumika kwa mwanachama mwingine':'This number is already used by another member',
+'Namba hii imeshatumika':'This number is already used',
+'Namba hii haipo kwenye mfumo':'This number is not in the system',
+'Huna ruhusa':'You do not have permission','Ingia kwanza':'Login first',
+'Mwanachama ameongezwa':'Member added','Mwanachama amerekebishwa':'Member updated',
+'Mwanachama na record zake zimefutwa':'Member and their records deleted',
+'Mwanachama hayupo kwenye kikao chenu':'Member is not in your group','Mwanachama hayupo':'Member not found',
+'Huwezi kujifuta mwenyewe':'You cannot delete yourself',
+'Kikao kimeongezwa':'Meeting added','Kikao kimerekebishwa':'Meeting updated','Kikao kimefutwa':'Meeting deleted',
+'Kikao hakipo':'Meeting not found','Mchango umerekebishwa':'Contribution updated','Mchango umefutwa':'Contribution deleted',
+'Mchango haupo':'Contribution not found','Ujumbe umetumwa':'Message sent','Madeni yametumwa':'Debts sent',
+'Weka password':'Enter password','Weka namba sahihi kwanza':'Enter a valid number first',
+'Ombi limetumwa kwa mwenyekiti wenu, atakupa password mpya':'Request sent to your chairman, they will give you a new password',
+'amesahau password, mwenyekiti amuwekee mpya kwenye Wanachama > Edit.':'forgot their password, chairman please set a new one in Members > Edit.',
+'Malipo yamepokelewa, mfumo umefunguliwa mpaka':'Payment received, system opened until',
+'kikao kimesajiliwa.':'group registered.','Tangazo la kikao:':'Meeting announcement:',
+'tarehe':'date','mahali':'place','Ukumbusho wa deni:':'Debt reminder:','deni ni':'debt is',
+'Hakuna mwenye deni, wote wamelipa.':'No one has a debt, everyone has paid.',
+'Tafadhali lipeni madeni yenu.':'Please pay your debts.','Tafadhali lipa.':'Please pay.',
+'Tafadhali fika kwa wakati.':'Please arrive on time.','Habari':'Hello','umelipa':'you paid',
+'Deni lako ni':'Your debt is','Jumla imekusanywa:':'Total collected:','Jumla ya deni:':'Total debt:',
+'Report ya Michango':'Contributions Report','Hitilafu:':'Error:','Hitilafu':'Error',
+'Jinsi Inavyofanya Kazi':'How It Works',
+'Jaza jina la kikundi na idadi ya watu. Siku 14 bure.':'Enter your group name and number of members. 14 days free.',
+'Weka majina na namba zao za simu.':'Enter their names and phone numbers.',
+'Tuma report na madeni kwenye WhatsApp.':'Send reports and debts on WhatsApp.',
+'Wanachama Wanasema Nini':'What Members Say',
+'Sasa kila mwanachama anaona deni lake mwenyewe. Hakuna tena ugomvi wa nani amelipa.':'Now every member sees their own debt. No more arguments about who paid.',
+'Mwenyekiti wa Ukoo, Dar es Salaam':'Clan Chairman, Dar es Salaam',
+'Report ya PDF natuma kwenye group la WhatsApp kila mwezi. Kazi ya dakika moja.':'I send the PDF report to our WhatsApp group every month. One minute of work.',
+'Mhazini wa Chama, Arusha':'Association Treasurer, Arusha',
+'Hakuna kupakua app':'No app download','Inafanya kazi kwenye simu yoyote':'Works on any phone',
+'Maswali Yanayoulizwa Sana':'Frequently Asked Questions','Nahitaji kupakua app?':'Do I need to download an app?',
+'Hapana. Inafunguka kwenye browser ya simu yako.':'No. It opens in your phone browser.',
+'Nalipaje?':'How do I pay?','Kwa simu kwenda namba iliyo kwenye mfumo, kisha tuma screenshot WhatsApp.':'By mobile money to the number in the system, then send a screenshot on WhatsApp.',
+'Wanachama wangu wataona nini?':'What will my members see?',
+'Wataona vikao, ujumbe, na deni lao wenyewe.':'They will see meetings, messages, and their own debt.',
+'Naweza kuongeza watu baadaye?':'Can I add people later?',
+'Ndiyo, ukiongeza kiwango cha malipo.':'Yes, when you increase your payment plan.'});
 const _alert=window.alert;window.alert=s=>_alert(translateText(String(s)));
 const _confirm=window.confirm;window.confirm=s=>_confirm(translateText(String(s)));
 function tr(s){return (DICT[lang]&&DICT[lang][s])||s}
