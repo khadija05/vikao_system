@@ -6,7 +6,7 @@
 <meta property="og:description" content="Vikao, michango na madeni ya kikundi chako sehemu moja. Siku 14 bure.">
 <meta property="og:type" content="website">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{font-family:Inter,Arial,sans-serif;background:#f6f8fb;margin:0;padding-bottom:92px;color:#0f172a}
@@ -83,6 +83,34 @@ summary{font-weight:800;cursor:pointer}
 .plan.popular{border-top-color:#f97316;box-shadow:0 22px 40px #0b1f3a1f}
 .plan.popular button{background:#f97316}
 .ribbon{position:absolute;top:16px;right:-8px;background:#f97316;color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;padding:7px 14px;border-radius:3px}
+body{background:#fff;font-family:Nunito,Inter,Arial,sans-serif}
+.topbar{background:#012970}
+.navbar span{color:#4154f1}
+.navbar button,.orange{background:#4154f1;box-shadow:0 5px 20px #4154f166;border-radius:4px}
+.flexHero{background:#f6f9ff;padding:70px 22px 90px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.flexHero h1{color:#012970;font-size:44px;line-height:1.15;margin:0 0 16px}
+.flexHero p{color:#444;font-size:19px;line-height:1.65}
+.flexHero img{width:100%;border-radius:12px;box-shadow:0 20px 40px #01297022}
+.flexHero button{width:auto;padding:15px 32px;margin-right:8px}
+.sectionTitle{text-align:center;margin:10px 0 28px}
+.sectionTitle small{color:#4154f1;font-weight:900;letter-spacing:2px}
+.sectionTitle h2{color:#012970;font-size:34px;margin:8px 0}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.value{background:#fff;border-radius:8px;padding:28px 22px;box-shadow:0 0 30px #01297014;text-align:center;transition:.2s}
+.value:hover{transform:translateY(-6px)}
+.value i{display:inline-flex;width:64px;height:64px;align-items:center;justify-content:center;border-radius:50%;background:#eef2ff;color:#4154f1;font-style:normal;font-size:28px}
+.value h3{color:#012970;margin:16px 0 8px}.value p{color:#555;line-height:1.65;margin:0}
+.mission{background:#4154f1;box-shadow:0 20px 40px #4154f144}
+.counter b{color:#012970}
+.plan{border-top-color:#012970;border-radius:8px}
+.plan h4,.plan .amount{color:#012970}
+.plan li:before{color:#4154f1}
+.plan button{background:#012970}
+.plan.popular{border-top-color:#4154f1}
+.plan.popular button,.ribbon{background:#4154f1}
+.footer{background:#f6f9ff;color:#012970;padding:36px 22px;text-align:center;margin-top:30px;line-height:1.9}
+.footer b{font-size:26px}.footer span{color:#4154f1}
+@media(max-width:700px){.flexHero{grid-template-columns:1fr}.flexHero h1{font-size:36px}.values{grid-template-columns:1fr}}
 @media(max-width:560px){.hero h1{font-size:39px}.steps{grid-template-columns:1fr}.consultHero h1{font-size:38px}.counters{grid-template-columns:1fr 1fr}.pricing{grid-template-columns:1fr}}
 </style></head><body><div id="root"></div><div class="nav" id="nav"></div>
 <script>
@@ -113,11 +141,14 @@ function calc(){let n=+$('people').value||0;let b=Math.max(10,n);$('total').inne
 function landing(){window.scrollTo(0,0);$('nav').innerHTML='';$('root').innerHTML=`
 <div class="topbar">📞 0778 709 707 &nbsp; | &nbsp; Siku 14 za kwanza BURE</div>
 <div class="navbar"><b>Kikao<span>Hub</span></b><button class="orange" onclick="auth='login';landing()">Ingia</button></div>
-<div class="consultHero"><small>KARIBU KIKAOHUB</small>
+<div class="flexHero"><div>
 <h1>Simamia Kikundi Chako Kama Kampuni Kubwa</h1>
 <p>Vikao, michango na madeni ya kikundi chako sehemu moja. Familia, ukoo, chama, marafiki au kazini.</p>
 <button class="orange" onclick="goRegister()">Sajili Kikao - Siku 14 Bure</button>
-<button class="white" onclick="auth='login';landing()">Ingia</button></div>
+<button class="white" style="border:2px solid #4154f1;color:#4154f1" onclick="auth='login';landing()">Ingia</button>
+</div>
+<img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1000" alt="Kikundi">
+</div>
 <div class="mission"><h2>Lengo Letu</h2>
 <p>Kumalizana na ugomvi wa nani amelipa. Kila mwanachama aone mchango na deni lake mwenyewe, na report itumwe WhatsApp kwa dakika moja.</p></div>
 <div class="wrap"><div class="card"><div class="counters">
@@ -142,15 +173,17 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 <button class="green" onclick="register(this)">Sajili - Anza Siku 14 Bure</button>
 <button class="ghost" onclick="auth='landing';landing()">⬅ Rudi Page ya Mbele</button>
 <p style="text-align:center">Una akaunti? <a href="#" onclick="auth='login';landing();return false">Ingia</a></p></div>`:''}
-<div class="card"><h2 style="text-align:center">Huduma Zetu</h2><div class="features">
-<div class="feature"><span>📅</span><b>Vikao</b><p>Tangaza kikao, tarehe na mahali</p></div>
-<div class="feature"><span>💰</span><b>Michango</b><p>Andika aliyelipa na deni lake</p></div>
-<div class="feature"><span>👥</span><b>Wanachama</b><p>Ongeza na watumie WhatsApp</p></div>
-<div class="feature"><span>💬</span><b>Ujumbe</b><p>Kila mwanachama aone taarifa</p></div>
+<div class="card" style="background:none;box-shadow:none;border:0;padding:10px 0">
+<div class="sectionTitle"><small>HUDUMA ZETU</small><h2>Tunachokupa</h2></div>
+<div class="values">
+<div class="value"><i>📅</i><h3>Vikao</h3><p>Tangaza kikao, tarehe na mahali, kila mwanachama apate taarifa.</p></div>
+<div class="value"><i>💰</i><h3>Michango</h3><p>Andika aliyelipa na deni lake, report itoke kwa dakika moja.</p></div>
+<div class="value"><i>👥</i><h3>Wanachama</h3><p>Ongeza wanachama na watumie ujumbe WhatsApp moja kwa moja.</p></div>
+<div class="value"><i>💬</i><h3>Ujumbe</h3><p>Kila mwanachama aone taarifa muhimu za kikundi chake.</p></div>
 </div></div>
 <div class="card" style="background:none;box-shadow:none;border:0;padding:10px 0">
-<p style="text-align:center;color:#f97316;font-weight:900;letter-spacing:3px;margin:0">BEI ZETU</p>
-<h2 style="text-align:center;color:#0b1f3a;font-size:34px">Package Zetu</h2>
+<p style="text-align:center;color:#4154f1;font-weight:900;letter-spacing:3px;margin:0">BEI ZETU</p>
+<h2 style="text-align:center;color:#012970;font-size:34px">Package Zetu</h2>
 <div class="pricing">
 <div class="plan"><h4>KIKUNDI KIDOGO</h4><p class="members">Wanachama 1 - 10</p>
 <div class="amount">Tsh 1,000</div><p class="per">kwa mwanachama / mwezi</p>
@@ -188,7 +221,10 @@ ${auth=='register'?`<div class="card"><h2>✨ Sajili Kikao Chako</h2>
 </div>
 <div class="card price"><h3>Bei Rahisi</h3><b>Tsh 1,000</b><p>kwa mwanachama mmoja kwa mwezi<br>Kiwango cha chini watu 10<br>Siku 14 za kwanza ni <b>BURE</b></p>
 <button onclick="goRegister()">Anza Sasa Bure</button></div>
-</div>`;translatePage()}
+</div>
+<div class="footer"><b>Kikao<span>Hub</span></b><br>
+Vikao, michango na madeni ya kikundi chako sehemu moja.<br>
+📞 0778 709 707<br>© KikaoHub</div>`;translatePage()}
 async function register(btn){
 let people=+$('people').value;
 if($('familyName').value.trim().length<3)return alert('Weka jina la kikao, herufi 3 au zaidi');
@@ -510,7 +546,13 @@ Object.assign(DICT.en,{
 'Nchi':'Countries','Lugha':'Languages','Siku Bure':'Free Days',
 'BEI ZETU':'OUR PRICING','MAARUFU ZAIDI':'MOST POPULAR',
 'KIKUNDI KIDOGO':'SMALL GROUP','KIKUNDI CHA KATI':'MEDIUM GROUP',
-'KIKUNDI KIKUBWA':'LARGE GROUP','JARIBIO BURE':'FREE TRIAL'});
+'KIKUNDI KIKUBWA':'LARGE GROUP','JARIBIO BURE':'FREE TRIAL',
+'HUDUMA ZETU':'OUR SERVICES','Tunachokupa':'What We Offer',
+'Tangaza kikao, tarehe na mahali, kila mwanachama apate taarifa.':'Announce the meeting, date and place, every member gets notified.',
+'Andika aliyelipa na deni lake, report itoke kwa dakika moja.':'Record payments and debts, get the report in one minute.',
+'Ongeza wanachama na watumie ujumbe WhatsApp moja kwa moja.':'Add members and send them WhatsApp messages directly.',
+'Kila mwanachama aone taarifa muhimu za kikundi chake.':'Every member sees important updates for their group.',
+'Vikao, michango na madeni ya kikundi chako sehemu moja.':'Meetings, contributions and debts for your group in one place.'});
 const _alert=window.alert;window.alert=s=>_alert(translateText(String(s)));
 const _confirm=window.confirm;window.confirm=s=>_confirm(translateText(String(s)));
 function tr(s){return (DICT[lang]&&DICT[lang][s])||s}
@@ -527,7 +569,7 @@ nodes.forEach(n=>{if(n.parentElement&&!n.parentElement.closest('#langBar')&&n.pa
 document.querySelectorAll('input[placeholder]').forEach(i=>i.placeholder=translateText(i.placeholder));
 document.title='KikaoHub'}
 let bar=document.createElement('div');bar.id='langBar';
-bar.style.cssText='background:#0b1f3a;padding:8px;display:flex;gap:5px;justify-content:flex-end';
+bar.style.cssText='background:#012970;padding:8px;display:flex;gap:5px;justify-content:flex-end';
 bar.innerHTML='<select id="countrySel" style="width:48%;max-width:180px;padding:9px;margin:0;border-radius:10px;font-size:14px;background:#fff">'+
 Object.keys(COUNTRIES).map(k=>'<option value="'+k+'"'+(k==country?' selected':'')+'>'+COUNTRIES[k].name+'</option>').join('')+
 '</select><select id="langSel" style="width:38%;max-width:140px;padding:9px;margin:0;border-radius:10px;font-size:14px;background:#fff">'+
